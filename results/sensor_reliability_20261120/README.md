@@ -2,6 +2,18 @@
 
 All detection scores are moderate overall **3D / BEV AP40**, averaged over Car, Pedestrian and Cyclist on all **3,769 validation frames**. Single seed (0).
 
+## What these results mean
+
+We tested three questions, separating the existing gated model from the new reliability-based pilot:
+
+1. **Does estimating input reliability improve gating?** The new pilot predicts camera and LiDAR quality from their features and uses those scores to adjust the bottleneck gate. Improvements were small and inconsistent: clean KITTI 3D AP40 was **41.40 with reliability guidance versus 41.44 without it**. The LiDAR quality predictor kept reporting high quality even for heavily corrupted LiDAR. Diagnostic changes improved quality-prediction error from **0.189 to 0.063**, but we have not yet tested whether those changes improve detection. See the [pilot results](comparison.json) and [head diagnosis](diagnosis/diagnosis.json).
+
+2. **Does the camera help when LiDAR is unreliable?** The fusion model retains an advantage in the tested conditions. With **75% of LiDAR points removed**, the existing gated model achieved **27.97 AP40**, compared with **23.93 for LiDAR-only under the same corruption**. This supports the usefulness of fusion when LiDAR is degraded, although this comparison alone does not isolate the camera's contribution from the fusion adapter's capacity. It does not establish camera-only detection when LiDAR is completely absent. See the `lidar_dropout`, severity `0.75` rows in the [evaluation results](comparison.json).
+
+3. **How much speed does the bottleneck save?** Compared with full joint attention, gated bottleneck fusion took **3.08 versus 3.27 ms**, approximately **5.6% less fusion time**. Complete detector latency fell from **15.88 to 15.52 ms**, approximately **2.3%**. Simple concat/add fusion was faster still; those controls were timing comparisons, without matched detection-accuracy results. See the [timing measurements](latency.json) and processing-scope details below.
+
+The existing gated model therefore has useful results under degraded LiDAR, while the new reliability predictor still needs improvement before we can claim a consistent detection benefit.
+
 ## Sensor corruption and six-epoch pilots
 
 Reference: existing gated B8/E256 checkpoint, epoch 18. Guided and unguided pilots each completed 6 epochs, 11,136 microbatches and 1,392 optimizer updates; both use final epoch 6. Sensor encoders and detector head remained frozen. Guided adds predicted camera/LiDAR quality to the bottleneck gate; unguided trains the same quality heads with gate guidance disabled. These pilots are separate from the submitted model.
