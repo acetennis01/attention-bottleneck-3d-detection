@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-14",
+  "base_commit": "4520364ed0ea15ecf78a189ad837b61696807ae8",
+  "scope": "Isolated proposed code release, excluding unrelated unstaged November evaluation/plot work",
+  "source_archive_sha256": "735f181c52c0bf1c2a334460e718ab724ccb2f6ec6a0e260af1e8f9977f27dc7",
+  "python_source_sha256": {
+    "fusion/reliability_features.py": "a8848c3f4cd9873a319c368f3739e4edf84f63383a68a9458b4e11622f2704a0",
+    "fusion/mbt_bev_reliability_v2.py": "271ea7cf6e2a84cde49193a7f274cfd3606e16d7235b5e9be458a3c7b7c957c3",
+    "fusion/mbt_detector_reliability_v2.py": "511b754b336762f04a392344ffde190a65af152da3b55e49095bfc22edab24a8",
+    "configs/kitti_reliability_v2.py": "cf4626e8ba6a589353411d10c3e9419bc14509b377ba42721253b5d0facfa277",
+    "configs/kitti_reliability_v2_unguided.py": "3b0f406f21ee15cf8dfba351e0fbe15bf475a0f949306d07b7d7b0e18c453d8e",
+    "tests/test_reliability_v2.py": "e2e486c0d5a1b6acc51dc0d0e2fc2243ae79d5aa85684e50c09bbe1761c0094a",
+    "tools/preflight_reliability_v2.py": "b61be15900d21dc6b86b6bc24e50a54332ca7bd79b11a92184371a48de157929"
+  },
+  "regression": {
+    "passed": 233,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 6.347,
+    "command": "OMP_NUM_THREADS=2 python -m pytest projects/myfusion/tests -q --junitxml=regression_final.xml"
+  },
+  "environment": {
+    "python": "3.10",
+    "pytorch": "2.1.0+cu121",
+    "mmengine": "0.10.7",
+    "mmdet3d": "1.4.0",
+    "gpu": "NVIDIA GeForce RTX 4090"
+  },
+  "real_kitti_checks": {
+    "guided": {
+      "path": "docs/reliability_v2_checks_20261214/guided_smoke.json",
+      "sha256": "4db8551cefc0f3defb05bf419de134e2ca3f75505dd659acc70825e3f9a32c0e"
+    },
+    "unguided": {
+      "path": "docs/reliability_v2_checks_20261214/unguided_smoke.json",
+      "sha256": "2323dea47f7c50371f45009f852c4a0dd6b483b95c9306eb49bc5552364c5ec9"
+    }
+  },
+  "check_scope": [
+    "16 microbatches / 2 disposable updates per arm; no production training or AP evaluation",
+    "Exact frozen LiDAR/head initialization and unchanged tensors",
+    "Finite detection, auxiliary and balanced quality losses",
+    "Strict checkpoint reload with running normalization buffers",
+    "Detection gradients into camera/bottleneck/gate but not quality heads",
+    "Prediction ignores deliberately poisoned quality-target metadata",
+    "Normalization statistics unchanged during prediction",
+    "Explicit missing-camera mode returns exact LiDAR features"
+  ],
+  "test_harness_correction": "Initial guided attempt stopped before training because the update counter was attached before MMEngine constructed the optimizer. Counter registration was moved into Hook.before_train; both fresh attempts then passed. The initial attempt is retained on the PC.",
+  "limitation": "Architecture execution and compatibility checks only. No new benchmark result or proof of improved reliability/detection."
+}

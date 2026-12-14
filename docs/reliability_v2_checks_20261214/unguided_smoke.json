@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "arm": "unguided",
+  "execution_smoke_only": true,
+  "production_training_started": false,
+  "detector_ap_measured": false,
+  "source_config_sha256": "3b0f406f21ee15cf8dfba351e0fbe15bf475a0f949306d07b7d7b0e18c453d8e",
+  "lidar_checkpoint_sha256": "296b97413d3f6813f6c75cb481a575ad10e9d1bee7126c8b2c7da41abd6d0d5b",
+  "lidar_checkpoint_loaded_exactly": true,
+  "frozen_lidar_unchanged": true,
+  "train_iterations": 16,
+  "losses": [
+    0.980294942855835,
+    0.7602994441986084,
+    0.6068234443664551,
+    0.6505980491638184,
+    0.6605788469314575,
+    0.7755520343780518,
+    0.7152842879295349,
+    0.8811131715774536,
+    4.655258655548096,
+    3.291247606277466,
+    3.983943223953247,
+    3.825712203979492,
+    3.3841238021850586,
+    3.9456562995910645,
+    3.4265224933624268,
+    4.117400646209717
+  ],
+  "gradient_max_abs": {
+    "bev_residual": 0.5685973763465881,
+    "fusion_other": 0.06719403713941574,
+    "bottleneck": 0.003487534588202834,
+    "camera_aux": 0.02365342155098915,
+    "image_neck": 0.0057584987953305244,
+    "image_backbone": 0.003719397122040391
+  },
+  "changed_parameter_tensors": {
+    "image_backbone": 42,
+    "fusion_other": 137,
+    "bottleneck": 1,
+    "bev_residual": 2,
+    "camera_aux": 2,
+    "image_neck": 8
+  },
+  "visible_camera_ratio_min": 0.66015625,
+  "expected_masking": false,
+  "lidar_keep_ratio_min": 1.0,
+  "microbatches": 16,
+  "optimizer_updates": 2,
+  "strict_checkpoint_reload": true,
+  "quality_bce_finite": true,
+  "detection_does_not_train_quality_heads": true,
+  "detection_gradient_groups": [
+    "camera",
+    "bottlenecks",
+    "gates"
+  ],
+  "inference_ignores_quality_targets": true,
+  "normalizers_frozen_during_prediction": true,
+  "exact_explicit_missing_feature_identity": true,
+  "checkpoint_sha256": "3e0ba45aae27b57391b2dacd58942b7ca1bd17164e2ddf84e061da67db025288"
+}

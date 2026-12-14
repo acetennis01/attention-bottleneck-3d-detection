@@ -12,6 +12,11 @@ paper's model name is **ABFuse**. Class names are retained for checkpoint compat
 
 ## Results at a glance
 
+The next reliability research configuration is documented in
+[Reliability V2](docs/RELIABILITY_V2.md): improved input-quality descriptors,
+balanced supervision and matched KITTI guided/unguided retraining configs.
+This is an untrained architecture, not an update to the scores below.
+
 The current reference is **gated ABFuse**. KITTI uses ResNet-50/FPN,
 PointPillars, width 256 and eight bottleneck tokens; nuScenes uses
 nuImages Swin-Tiny and TransFusion-L. Both keep the LiDAR detector frozen.

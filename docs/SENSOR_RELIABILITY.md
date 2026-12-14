@@ -1,5 +1,9 @@
 # Sensor reliability and timing reproduction
 
+The new [KITTI reliability V2 architecture and matched retraining configs](RELIABILITY_V2.md)
+are separate from the completed November pilot described below. V2 has no
+benchmark results yet.
+
 [Results](../results/sensor_reliability_20261120/README.md) contain the completed
 KITTI corruption evaluations, six-epoch pilots and latency measurements. The
 submitted gated model and learned-reliability pilots are separate configurations.
