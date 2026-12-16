@@ -3,7 +3,7 @@
 from mmengine.config import Config
 import pytest
 
-from projects.myfusion.tools.evaluate_reliability_v2 import best_clean, config_for, jobs
+from projects.myfusion.tools.evaluate_reliability_v2 import best_clean, config_for, jobs, planned_jobs
 
 
 def test_checkpoint_selection_uses_clean_peak_not_last_epoch():
@@ -46,3 +46,30 @@ def test_eval_pipeline_strips_labels_and_keeps_guidance_arm(tmp_path):
     assert Config.fromfile(path).to_dict() == cfg.to_dict()
     bypass = config_for(record, 'lidar', 'lidar_noise', .5, tmp_path/'baseline')
     assert bypass.model.fusion_module.camera_mode == 'missing'
+
+
+@pytest.mark.parametrize('arm,native,switched', [('guided', 1., 0.), ('unguided', 0., 1.)])
+def test_switch_changes_only_guidance_strength_not_checkpoint_or_inputs(tmp_path, arm, native, switched):
+    path = tmp_path/'trained.py'
+    Config(dict(model=dict(img_backbone=dict(init_cfg=None), fusion_module=dict(
+        camera_drop_prob=0., reliability_strength=native, camera_mode='present')),
+        test_dataloader=dict(dataset=dict(pipeline=[dict(type='LoadPointsFromFile'),
+            dict(type='Pack3DDetInputs', meta_keys=('sample_idx', 'lidar2img'))]),
+            sampler=dict(shuffle=False)), default_hooks=dict(logger=dict(interval=100)),
+        test_evaluator=dict())).dump(path)
+    entry = dict(config=str(path), checkpoint='/same/weights.pth')
+    record = dict(arms={arm: entry})
+    original = config_for(record, arm, 'lidar_noise', .75, tmp_path/'output').to_dict()
+    entry.update(native_reliability_strength=native, evaluation_reliability_strength=switched)
+    candidate = config_for(record, arm, 'lidar_noise', .75, tmp_path/'output').to_dict()
+    assert original['model']['fusion_module'].pop('reliability_strength') == native
+    assert candidate['model']['fusion_module'].pop('reliability_strength') == switched
+    assert original == candidate
+
+
+def test_switch_queue_covers_both_crossed_arms_without_baseline_or_duplicate_jobs():
+    record = dict(jobs=[dict(arm=a, condition=c, severity=s) for a, c, s in jobs() if a != 'lidar'])
+    assert len(planned_jobs(record)) == 26
+    record['jobs'].append(record['jobs'][0])
+    with pytest.raises(ValueError):
+        planned_jobs(record)

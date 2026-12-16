@@ -43,6 +43,13 @@ def jobs():
             if arm != 'lidar' or not condition.startswith('camera_')]
 
 
+def planned_jobs(record):
+    selected = [(row['arm'], row['condition'], row['severity']) for row in record['jobs']]
+    if not selected or len(set(selected)) != len(selected) or not set(selected) <= set(jobs()):
+        raise ValueError('Invalid or duplicate evaluation cases')
+    return selected
+
+
 def best_clean(log):
     entries = re.findall(
         r'Epoch\(val\) \[(\d+)\]\[3769/3769\].*?'
@@ -108,7 +115,52 @@ def verified_plan(output):
     for entry in record['arms'].values():
         assert sha(entry['config']) == entry['config_sha256']
         assert sha(entry['checkpoint']) == entry['checkpoint_sha256']
+    if 'reference_evaluation' in record:
+        reference = record['reference_evaluation']
+        assert sha(reference['plan']) == reference['plan_sha256']
+        assert sha(reference['comparison']) == reference['comparison_sha256']
     return record
+
+
+def switch_plan(reference, output):
+    if output.exists():
+        raise FileExistsError('Use a fresh evaluation root')
+    original = json.loads((reference/'plan.json').read_text())
+    comparison = json.loads((reference/'comparison.json').read_text())
+    assert comparison['plan'] == original
+    assert json.loads((reference/'queue_status.json').read_text())['status'] == 'complete'
+    # Preserve the executed sensor/model code and corruption protocol.
+    current = sources()
+    for name, digest in original['sources'].items():
+        if name != 'tools/evaluate_reliability_v2.py':
+            assert current[name] == digest, name
+    record = deepcopy(original)
+    record.update(created_at=datetime.now(timezone.utc).isoformat(), sources=current,
+                  study='Same checkpoint, reliability guidance switched at inference only',
+                  reference_evaluation=dict(plan=str(reference/'plan.json'),
+                      plan_sha256=sha(reference/'plan.json'),
+                      comparison=str(reference/'comparison.json'),
+                      comparison_sha256=sha(reference/'comparison.json')),
+                  reference_cases={})
+    for arm in ARMS:
+        record['arms'][arm]['native_reliability_strength'] = 1. if arm == 'guided' else 0.
+        record['arms'][arm]['evaluation_reliability_strength'] = 0. if arm == 'guided' else 1.
+    record['jobs'] = [row for row in original['jobs'] if row['arm'] in ARMS]
+    assert len(planned_jobs(record)) == 26
+    for arm, condition, severity in planned_jobs(record):
+        _, native = completed(reference, arm, condition, severity)
+        assert native['checkpoint_sha256'] == record['arms'][arm]['checkpoint_sha256']
+        match = [row for row in comparison['results'] if
+                 (row['arm'], row['condition'], row['severity']) == (arm, condition, severity)]
+        assert match == [native]
+        path, _ = completed(reference, arm, condition, severity)
+        scores = path.with_name('quality_scores.npz')
+        key = f'{arm}/{condition}_{severity:.2f}'
+        record['reference_cases'][key] = dict(report=str(path), report_sha256=sha(path),
+                                             scores=str(scores), scores_sha256=sha(scores))
+    output.mkdir(parents=True)
+    write(output/'plan.json', record)
+    return verified_plan(output)
 
 
 def config_for(record, arm, condition, severity, destination):
@@ -139,6 +191,11 @@ def config_for(record, arm, condition, severity, destination):
     cfg.model.fusion_module.camera_mode = 'missing' if arm == 'lidar' else 'present'
     assert cfg.model.fusion_module.camera_drop_prob == 0
     assert cfg.model.fusion_module.reliability_strength == (0. if arm == 'unguided' else 1.)
+    if 'evaluation_reliability_strength' in entry:
+        strength = entry['evaluation_reliability_strength']
+        if arm not in ARMS or strength not in (0., 1.):
+            raise ValueError('Guidance-switch evaluation requires a model arm and strength 0 or 1')
+        cfg.model.fusion_module.reliability_strength = strength
     return cfg
 
 
@@ -201,7 +258,8 @@ def smoke(output):
     from mmdet3d.registry import MODELS, DATASETS
     record = verified_plan(output)
     results = []
-    for arm in (*ARMS, 'lidar'):
+    work = planned_jobs(record)
+    for arm in dict.fromkeys(a for a, c, s in work):
         cfg = config_for(record, arm, 'clean', 0., output/'smoke')
         import_modules_from_strings(**cfg.custom_imports)
         model = MODELS.build(cfg.model).cuda().eval()
@@ -212,25 +270,44 @@ def smoke(output):
         assert len(protected) == 126
         assert all(torch.equal(state[k], baseline[k]) for k in protected)
         observer = Observer(model, arm == 'lidar')
-        arm_cases = [(c, s) for a, c, s in jobs() if a == arm]
+        arm_cases = [(c, s) for a, c, s in work if a == arm]
+        switching = 'evaluation_reliability_strength' in record['arms'][arm]
+        original_parameters = {k: v.detach().cpu().clone() for k, v in model.named_parameters()}
+        paired_gates = []
         try:
             for condition, severity in arm_cases:
                 case = config_for(record, arm, condition, severity, output/'smoke')
                 dataset = DATASETS.build(deepcopy(case.test_dataloader.dataset))
                 assert len(dataset) == 3769
                 for index in (0, 2132):
-                    raw = dataset[index]
-                    assert 'modality_quality_target' not in raw['data_samples'].metainfo
-                    batch = model.data_preprocessor(pseudo_collate([raw]), training=False)
-                    with torch.no_grad():
-                        predictions = model(**batch, mode='predict')
-                    assert len(predictions) == 1
-            assert len(observer.scores) == 2*len(arm_cases)
+                    strengths = ([record['arms'][arm]['native_reliability_strength'],
+                                  record['arms'][arm]['evaluation_reliability_strength']]
+                                 if switching else [model.fusion_module.reliability_strength])
+                    for strength in strengths:
+                        model.fusion_module.reliability_strength = strength
+                        # Preprocessing/voxel encoding mutates tensors: rebuild each input.
+                        raw = dataset[index]
+                        assert 'modality_quality_target' not in raw['data_samples'].metainfo
+                        batch = model.data_preprocessor(pseudo_collate([raw]), training=False)
+                        with torch.no_grad():
+                            predictions = model(**batch, mode='predict')
+                        assert len(predictions) == 1
+                    if switching:
+                        assert torch.equal(observer.scores[-2], observer.scores[-1])
+                        paired_gates.append([float(v) for v in observer.gates[-2:]])
+            assert len(observer.scores) == 2*len(arm_cases)*(2 if switching else 1)
+            assert all(torch.equal(value.detach().cpu(), original_parameters[name])
+                       for name, value in model.named_parameters())
+            if switching:
+                assert any(abs(a-b) > 1e-6 for a, b in paired_gates), 'Guidance switch had no effect'
         finally:
             observer.close()
         results.append(dict(arm=arm, strict_load=True, frozen_tensors_identical=len(protected),
                             cases=len(arm_cases), samples=len(observer.scores),
-                            label_free_prediction=True, buffers_unchanged=True))
+                            label_free_prediction=True, buffers_unchanged=True,
+                            all_parameters_unchanged=True,
+                            paired_quality_identical=True if switching else None,
+                            paired_gate_values=paired_gates if switching else None))
         del model, observer, state, baseline
         torch.cuda.empty_cache()
     write(output/'preflight.json', dict(status='passed', results=results,
@@ -244,7 +321,7 @@ def evaluate(output, arm, condition, severity, destination):
     from mmengine.hooks import Hook
     from mmengine.runner import Runner
     record = verified_plan(output)
-    assert (arm, condition, severity) in jobs()
+    assert (arm, condition, severity) in planned_jobs(record)
     destination.mkdir(parents=True, exist_ok=False)
     cfg = config_for(record, arm, condition, severity, destination)
     cfg.dump(destination/'resolved_config.py')
@@ -272,9 +349,25 @@ def evaluate(output, arm, condition, severity, destination):
             observer.close()
         assert len(load(destination/'predictions/pred_instances_3d.pkl')) == 3769
         report.update(observer.result(condition, severity, 3769))
-        if arm != 'lidar' and condition == 'clean':
+        switched = 'evaluation_reliability_strength' in record['arms'][arm]
+        if arm != 'lidar' and condition == 'clean' and not switched:
             assert abs(metrics[METRIC]-record['arms'][arm]['clean_validation_3d_ap40']) < .02, \
                 'Selected checkpoint clean AP failed to reproduce'
+        if switched:
+            reference = record['reference_cases'][f'{arm}/{condition}_{severity:.2f}']
+            assert sha(reference['report']) == reference['report_sha256']
+            assert sha(reference['scores']) == reference['scores_sha256']
+            native = json.loads(Path(reference['report']).read_text())
+            assert native['checkpoint_sha256'] == report['checkpoint_sha256']
+            quality = torch.stack(observer.scores).numpy()
+            with np.load(reference['scores']) as saved:
+                assert np.allclose(quality, saved['quality'], rtol=1e-6, atol=1e-6), \
+                    'Pre-fusion quality changed despite identical checkpoint and inputs'
+            difference = metrics[METRIC] - native['metrics'][METRIC]
+            report.update(native_metrics=native['metrics'],
+                          switched_minus_native_3d_ap40=difference,
+                          guidance_on_minus_off_3d_ap40=(difference if arm == 'unguided' else -difference),
+                          same_checkpoint_quality_verified=True)
         np.savez_compressed(destination/'quality_scores.npz',
                             quality=torch.stack(observer.scores).numpy(),
                             camera_gate=torch.stack(observer.gates).numpy())
@@ -305,13 +398,16 @@ def queue(output):
     assert json.loads((output/'preflight.json').read_text())['status'] == 'passed'
     lock = (output/'queue.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    status = dict(status='running', total_cases=len(jobs()), completed_cases=0)
+    work = planned_jobs(record)
+    status = dict(status='running', total_cases=len(work), completed_cases=0)
     try:
-        for arm, condition, severity in jobs():
+        for arm, condition, severity in work:
             if completed(output, arm, condition, severity):
                 status['completed_cases'] += 1
                 continue
             status.update(arm=arm, condition=condition, severity=severity,
+                          reliability_strength=record['arms'][arm].get(
+                              'evaluation_reliability_strength', 0. if arm == 'unguided' else 1.),
                           updated_at=datetime.now(timezone.utc).isoformat())
             write(output/'queue_status.json', status)
             base = output/'evaluations'/arm/f'{condition}_{severity:.2f}'
@@ -327,7 +423,7 @@ def queue(output):
             assert completed(output, arm, condition, severity)
             status['completed_cases'] += 1
             write(output/'queue_status.json', status)
-        rows = [completed(output, a, c, s)[1] for a, c, s in jobs()]
+        rows = [completed(output, a, c, s)[1] for a, c, s in work]
         write(output/'comparison.json', dict(plan=record, results=rows))
         status.update(status='complete', completed_at=datetime.now(timezone.utc).isoformat())
     except BaseException as error:
@@ -339,9 +435,10 @@ def queue(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('plan', 'smoke', 'queue', 'evaluate'))
+    parser.add_argument('mode', choices=('plan', 'plan-switch', 'smoke', 'queue', 'evaluate'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--training-root', type=Path)
+    parser.add_argument('--reference-evaluation', type=Path)
     parser.add_argument('--arm', choices=(*ARMS, 'lidar'))
     parser.add_argument('--condition')
     parser.add_argument('--severity', type=float)
@@ -356,6 +453,10 @@ def main():
         if args.training_root is None:
             parser.error('plan requires --training-root')
         plan(args.training_root.resolve(), args.output.resolve())
+    elif args.mode == 'plan-switch':
+        if args.reference_evaluation is None:
+            parser.error('plan-switch requires --reference-evaluation')
+        switch_plan(args.reference_evaluation.resolve(), args.output.resolve())
     elif args.mode == 'smoke':
         smoke(args.output.resolve())
     elif args.mode == 'queue':
