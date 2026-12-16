@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import fcntl
 import json
 from pathlib import Path
+from statistics import mean
 import subprocess
 import sys
 from unittest.mock import patch
@@ -104,6 +105,45 @@ def verified_plan(output):
     return record
 
 
+def repeat_plan(controls_root, output):
+    prior, prior_files = reference_files(controls_root)
+    assert len(prior['results']) == 52
+    record = prior['plan']
+    current = sources()
+    evaluator = 'tools/evaluate_reliability_score_controls.py'
+    assert all(current.get(name) == digest for name, digest in record['sources'].items()
+               if name != evaluator)
+    cases = [(condition, severity) for condition, severity in CASES
+             if condition.startswith('lidar_')]
+    jobs = []
+    for condition, severity in cases:
+        case = dict(arm='guided', condition=condition, severity=severity)
+        jobs.extend(dict(**case, score_mode='shuffled', shuffle_seed=seed)
+                    for seed in range(1, 6))
+        jobs.append(dict(**case, score_mode='fixed'))
+    references = {key_for('guided', c, s): record['references'][key_for('guided', c, s)]
+                  for c, s in cases}
+    record.update(
+        created_at=now(), study='lidar_score_repeat', sources=current,
+        arms={'guided': record['arms']['guided']}, references=references, jobs=jobs,
+        reference_files=record['reference_files'] | prior_files,
+        shuffle='Five independently seeded derangements (1–5). Preserve camera/LiDAR pairs '
+                'and shuffle only within each corruption type and severity.',
+        fixed_control='In each condition, compute mean(clamped log q_camera - clamped log '
+                      'q_lidar) across validation frames. Apply that same gate adjustment to '
+                      'every frame, with reliability strength 1.',
+    )
+    output.mkdir(parents=True, exist_ok=False)
+    write(output/'plan.json', record)
+
+
+def quality_bias(scores):
+    import numpy as np
+
+    logged = np.log(np.clip(scores, 1e-4, 1.-1e-4))
+    return logged[:, 0] - logged[:, 1]
+
+
 def replacement_scores(expected, score_mode, condition, severity, seed):
     import numpy as np
 
@@ -118,6 +158,15 @@ def replacement_scores(expected, score_mode, condition, severity, seed):
         values = np.ones_like(expected)
         if condition != 'clean':
             values[:, 0 if condition.startswith('camera_') else 1] = 1.-severity
+        return values, None
+    if score_mode == 'fixed':
+        bias = float(quality_bias(expected).mean(dtype=np.float64))
+        # Encode the constant log ratio as a score pair inside the model's clamp.
+        upper = 1.-1e-4
+        pair = upper * np.exp([min(0., bias), min(0., -bias)])
+        values = np.empty_like(expected)
+        values[:] = pair
+        np.testing.assert_allclose(quality_bias(values), bias, atol=1e-6, rtol=1e-6)
         return values, None
     if score_mode == 'predicted':
         return None, None
@@ -135,6 +184,18 @@ def load_reference(record, arm, condition, severity):
     assert quality.shape == (FRAMES, 2) and gates.shape == (FRAMES,)
     assert np.isfinite(quality).all() and ((quality >= 0) & (quality <= 1)).all()
     return read(files['report']), quality, gates
+
+
+def score_jobs(record, arm, condition, severity):
+    return [job for job in record['jobs']
+            if (job['arm'], job['condition'], job['severity']) == (arm, condition, severity)]
+
+
+def mode_label(job):
+    label = job['score_mode']
+    if 'shuffle_seed' in job:
+        return f"{label}_seed_{job['shuffle_seed']}"
+    return label
 
 
 class ScoreObserver(Observer):
@@ -184,20 +245,28 @@ def smoke(output):
 
     record = verified_plan(output)
     checks = []
+    predictions = 0
     frames = [0, 2132]
-    for arm in ARMS:
+    repeating = record.get('study') == 'lidar_score_repeat'
+    for arm in record['arms']:
         cfg = config_for(record, arm, 'clean', 0., output)
         import_modules_from_strings(**cfg.custom_imports)
         model = MODELS.build(cfg.model).cuda().eval()
         model.load_state_dict(torch.load(cfg.load_from, map_location='cpu')['state_dict'], strict=True)
-        for condition, severity in [('clean', 0.), ('camera_blur', .75), ('lidar_noise', .75)]:
+        cases = (list(dict.fromkeys((job['condition'], job['severity'])
+                                    for job in record['jobs'] if job['arm'] == arm))
+                 if repeating else [('clean', 0.), ('camera_blur', .75), ('lidar_noise', .75)])
+        for condition, severity in cases:
             case = config_for(record, arm, condition, severity, output)
             dataset = DATASETS.build(deepcopy(case.test_dataloader.dataset))
             assert len(dataset) == FRAMES
             _, expected, reference_gates = load_reference(record, arm, condition, severity)
             case_gates = {}
-            for mode in ('predicted', *CONTROLS):
-                replacement, donors = replacement_scores(expected, mode, condition, severity, SEED)
+            case_jobs = [dict(score_mode='predicted'), *score_jobs(record, arm, condition, severity)]
+            for job in case_jobs:
+                mode = job['score_mode']
+                seed = job.get('shuffle_seed', record['shuffle_seed'])
+                replacement, donors = replacement_scores(expected, mode, condition, severity, seed)
                 if donors is not None:
                     assert np.all(donors != np.arange(FRAMES))
                     assert np.array_equal(np.sort(donors), np.arange(FRAMES))
@@ -210,23 +279,24 @@ def smoke(output):
                             assert 'modality_quality_target' not in raw['data_samples'].metainfo
                             batch = model.data_preprocessor(pseudo_collate([raw]), training=False)
                             assert len(model(**batch, mode='predict')) == 1
+                            predictions += 1
                 finally:
                     observer.close()
                 live_quality = torch.stack(observer.scores).numpy()
                 np.testing.assert_allclose(live_quality, expected[frames], rtol=1e-6, atol=1e-6)
-                case_gates[mode] = torch.stack(observer.gates).numpy()
+                case_gates[mode_label(job)] = torch.stack(observer.gates).numpy()
                 np.testing.assert_array_equal(torch.stack(observer.used_scores).numpy(),
                                              live_quality if tensor is None else replacement[frames])
             np.testing.assert_allclose(case_gates['predicted'], reference_gates[frames],
                                        rtol=1e-6, atol=1e-6)
-            for mode in CONTROLS:
-                assert np.any(np.abs(case_gates[mode]-case_gates['predicted']) > 1e-6)
+            for job in case_jobs[1:]:
+                assert np.any(np.abs(case_gates[mode_label(job)]-case_gates['predicted']) > 1e-6)
             checks.append(dict(arm=arm, condition=condition, severity=severity, frames=frames,
                                gates={mode: gates.tolist() for mode, gates in case_gates.items()}))
         del model, observer
         torch.cuda.empty_cache()
     write(output/'preflight.json', dict(status='passed', plan_sha256=sha(output/'plan.json'),
-                                        paired_predictions=36, cases=checks))
+                                        paired_predictions=predictions, cases=checks))
 
 
 def evaluate(output, job_index, destination):
@@ -241,7 +311,8 @@ def evaluate(output, job_index, destination):
     arm, condition, severity, mode = (job[name] for name in
                                       ('arm', 'condition', 'severity', 'score_mode'))
     native, expected, _ = load_reference(record, arm, condition, severity)
-    replacement, donors = replacement_scores(expected, mode, condition, severity, record['shuffle_seed'])
+    seed = job.get('shuffle_seed', record['shuffle_seed'])
+    replacement, donors = replacement_scores(expected, mode, condition, severity, seed)
     destination.mkdir(parents=True, exist_ok=False)
     cfg = config_for(record, arm, condition, severity, destination)
     cfg.dump(destination/'resolved_config.py')
@@ -292,6 +363,8 @@ def evaluate(output, job_index, destination):
         report.update(status='complete', validation_samples=FRAMES,
                       predicted_quality_verified=True, normalization_buffers_unchanged=True,
                       mean_used_quality=used.mean(0).tolist(), mean_camera_gate=float(gates.mean()),
+                      mean_gate_bias=float(quality_bias(used).mean(dtype=np.float64)),
+                      predicted_mean_gate_bias=float(quality_bias(quality).mean(dtype=np.float64)),
                       predicted_metrics=native['metrics'],
                       predicted_mean_camera_gate=native['mean_camera_gate'],
                       control_minus_predicted_3d_ap40=float(metrics[METRIC]-native['metrics'][METRIC]),
@@ -319,7 +392,7 @@ def run_queue(output):
     try:
         for index, job in enumerate(record['jobs']):
             directory = (output/'evaluations'/key_for(job['arm'], job['condition'], job['severity'])
-                         /job['score_mode'])
+                         /mode_label(job))
             passed = next((row for row in map(read, sorted(directory.glob('attempt_*/metrics.json')))
                            if row['status'] == 'complete'), None)
             if passed is None:
@@ -340,7 +413,22 @@ def run_queue(output):
             results.append(passed)
             state['completed_cases'] = len(results)
             write(output/'queue_status.json', state)
-        write(output/'comparison.json', dict(plan=record, results=results))
+        comparison = dict(plan=record, results=results)
+        if record.get('study') == 'lidar_score_repeat':
+            rows = []
+            for condition, severity in dict.fromkeys((r['condition'], r['severity']) for r in results):
+                matching = [r for r in results if (r['condition'], r['severity']) == (condition, severity)]
+                shuffled = {r['shuffle_seed']: r['metrics'][METRIC] for r in matching
+                            if r['score_mode'] == 'shuffled'}
+                fixed, = (r for r in matching if r['score_mode'] == 'fixed')
+                predicted = fixed['predicted_metrics'][METRIC]
+                assert set(shuffled) == set(range(1, 6))
+                assert all(r['predicted_metrics'][METRIC] == predicted for r in matching)
+                rows.append(dict(condition=condition, severity=severity, predicted=predicted,
+                                 shuffled=shuffled, shuffled_mean=mean(shuffled.values()),
+                                 fixed=fixed['metrics'][METRIC]))
+            comparison['moderate_3d_ap40_by_condition'] = rows
+        write(output/'comparison.json', comparison)
         state.update(status='complete', completed_at=now())
     except BaseException as error:
         state.update(status='failed', error=repr(error))
@@ -351,10 +439,11 @@ def run_queue(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('plan', 'smoke', 'queue', 'evaluate'))
+    parser.add_argument('mode', choices=('plan', 'plan-lidar-repeat', 'smoke', 'queue', 'evaluate'))
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--native-root', type=Path)
     parser.add_argument('--switch-root', type=Path)
+    parser.add_argument('--controls-root', type=Path)
     parser.add_argument('--job-index', type=int)
     parser.add_argument('--destination', type=Path)
     args = parser.parse_args()
@@ -369,6 +458,10 @@ def main():
         if args.native_root is None or args.switch_root is None:
             parser.error('plan requires --native-root and --switch-root')
         plan(args.native_root.resolve(), args.switch_root.resolve(), output)
+    elif args.mode == 'plan-lidar-repeat':
+        if args.controls_root is None:
+            parser.error('plan-lidar-repeat requires --controls-root')
+        repeat_plan(args.controls_root.resolve(), output)
     elif args.mode == 'smoke':
         smoke(output)
     elif args.mode == 'queue':
