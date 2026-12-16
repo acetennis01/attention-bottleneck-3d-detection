@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-15",
+  "base_commit": "5ccb7667bcb08e5459df2c2fc6180453fa942553",
+  "regression": {
+    "passed": 239,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 6.024,
+    "junit_sha256": "e6cd278b7908ada14d77f798948c42ac65df92f0aba1b65835cf2a07c3f5dd3e",
+    "command": "OMP_NUM_THREADS=2 PYTHONPATH=\"$PWD\" python -m pytest projects/myfusion/tests -q --disable-warnings",
+    "scope": "Isolated completed-run source; excludes unrelated November nuScenes/plot work"
+  },
+  "published_code_sha256": {
+    "hooks/reliability_training_monitor.py": "ac0d5bb73631d7ce9269e92cf39f7f7279c147bacb8717fbb3397ec17336775e",
+    "tools/run_reliability_v2_training.py": "4385f4ea77f7d52d15699950086b9764bd578c59a1516028fd8898ebfad140a4",
+    "tools/evaluate_reliability_v2.py": "298acd1d8c9f9d01a63c1d78f17f04742cdc0f238d21ad5b20f546393ef00e00",
+    "tests/test_reliability_training_monitor.py": "45e32f94e855a004153767386349f79a52e537f6dee90af8d2655584ff9514df",
+    "tests/test_reliability_v2_evaluation.py": "727804d41c3b14ad9a6fef58a24ef2d4bea6adbcfe2576e3d29fa21ea7b52516"
+  },
+  "artifact_checks": {
+    "completed_full_split_cases": 33,
+    "validation_frames_per_case": 3769,
+    "checkpoint_config_source_hashes_verified": true,
+    "clean_selection_verified": true,
+    "all_training_epochs_per_arm": 40,
+    "microbatches_per_arm": 49520,
+    "optimizer_updates_per_arm": 6190,
+    "frozen_lidar_head_unchanged": true,
+    "all_inference_buffers_unchanged": true
+  },
+  "note": "Original exported reports/configs retain exact bytes. Datasets, weights and per-frame predictions remain on the PC."
+}

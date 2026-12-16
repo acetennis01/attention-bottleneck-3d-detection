@@ -1,0 +1,29 @@
+{
+  "status": "planned",
+  "order": [
+    "guided",
+    "unguided"
+  ],
+  "seed": 0,
+  "epochs": 40,
+  "physical_batch": 6,
+  "accumulation": 8,
+  "microbatches_per_epoch": 1238,
+  "total_microbatches_per_arm": 49520,
+  "optimizer_updates_per_arm": 6190,
+  "lidar_initializer_sha256": "296b97413d3f6813f6c75cb481a575ad10e9d1bee7126c8b2c7da41abd6d0d5b",
+  "initializer_sha256": "915dc7d67cc9d9e2e9d552ccbf72d4dfa2fb34d5058de6acac57a4249fcfc3e3",
+  "configs": {
+    "guided": "cc57097c6c593c789ab231e1363f3f52239cf1d2ef2266622248ac40cb21fa1c",
+    "unguided": "3aadfd1a3063a7983dc9f8bf24006fd8d4133322541450a15b45eb36b84615d2"
+  },
+  "shared_full_initialization": true,
+  "early_quality_probe": {
+    "epoch": 4,
+    "validation_frames": 16,
+    "collapse_spread_threshold": 0.02,
+    "mae_threshold": 0.2
+  },
+  "recovery": "Full native/archived checkpoints at epochs divisible by four.",
+  "note": "Seed-zero training pair only; corruption AP evaluation and additional seeds follow after inspection."
+}

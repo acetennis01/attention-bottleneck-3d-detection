@@ -5,6 +5,10 @@ KITTI overall AP40 averages Car, Pedestrian and Cyclist. nuScenes mAP/NDS in
 the tables below are percentages; official devkit JSON files retain unit scale.
 Use one selected checkpoint for all metrics of a model, not separate metric maxima.
 
+## Reliability V2
+
+[Completed KITTI comparison](reliability_v2_20261214/README.md): 33 full-validation evaluations after matched 40-epoch training. Clean moderate 3D AP40: **41.54 guided / 40.97 unguided / 38.69 LiDAR-only**. Seed 0; epoch-20 checkpoints fixed across corruptions.
+
 ## Sensor reliability and latency
 
 [November 20 results](sensor_reliability_20261120/README.md): 46 KITTI corruption evaluations, matched six-epoch reliability pilots, fusion/detector timings, and quality-head diagnosis. Pilot gains are mixed; diagnostic head refits are not new detector AP results.

@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "arms": {
+    "guided": "complete",
+    "unguided": "complete"
+  },
+  "stage": "awaiting_full_corruption_evaluation"
+}

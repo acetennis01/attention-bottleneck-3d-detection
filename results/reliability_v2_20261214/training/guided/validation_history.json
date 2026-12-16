@@ -1,0 +1,106 @@
+{
+  "source_log_sha256": "f7a68ff83fe8bb2ea1b92afce9415379d197188ccc4441529a3ecdace599ea87",
+  "validation_samples": 3769,
+  "records": [
+    {
+      "epoch": 2,
+      "moderate_3d_ap40": 38.137,
+      "moderate_bev_ap40": 51.2548
+    },
+    {
+      "epoch": 4,
+      "moderate_3d_ap40": 37.2704,
+      "moderate_bev_ap40": 51.1782
+    },
+    {
+      "epoch": 6,
+      "moderate_3d_ap40": 38.2145,
+      "moderate_bev_ap40": 52.1086
+    },
+    {
+      "epoch": 8,
+      "moderate_3d_ap40": 40.0922,
+      "moderate_bev_ap40": 53.1494
+    },
+    {
+      "epoch": 10,
+      "moderate_3d_ap40": 39.2405,
+      "moderate_bev_ap40": 52.5094
+    },
+    {
+      "epoch": 12,
+      "moderate_3d_ap40": 39.1174,
+      "moderate_bev_ap40": 52.0063
+    },
+    {
+      "epoch": 14,
+      "moderate_3d_ap40": 40.3897,
+      "moderate_bev_ap40": 53.2927
+    },
+    {
+      "epoch": 16,
+      "moderate_3d_ap40": 39.8098,
+      "moderate_bev_ap40": 53.8079
+    },
+    {
+      "epoch": 18,
+      "moderate_3d_ap40": 40.4292,
+      "moderate_bev_ap40": 53.739
+    },
+    {
+      "epoch": 20,
+      "moderate_3d_ap40": 41.541,
+      "moderate_bev_ap40": 53.9248
+    },
+    {
+      "epoch": 22,
+      "moderate_3d_ap40": 41.0976,
+      "moderate_bev_ap40": 54.2604
+    },
+    {
+      "epoch": 24,
+      "moderate_3d_ap40": 40.5345,
+      "moderate_bev_ap40": 53.4288
+    },
+    {
+      "epoch": 26,
+      "moderate_3d_ap40": 40.1163,
+      "moderate_bev_ap40": 53.0478
+    },
+    {
+      "epoch": 28,
+      "moderate_3d_ap40": 39.7219,
+      "moderate_bev_ap40": 52.6327
+    },
+    {
+      "epoch": 30,
+      "moderate_3d_ap40": 40.4127,
+      "moderate_bev_ap40": 53.1616
+    },
+    {
+      "epoch": 32,
+      "moderate_3d_ap40": 40.2769,
+      "moderate_bev_ap40": 52.3375
+    },
+    {
+      "epoch": 34,
+      "moderate_3d_ap40": 39.6817,
+      "moderate_bev_ap40": 52.1704
+    },
+    {
+      "epoch": 36,
+      "moderate_3d_ap40": 39.7858,
+      "moderate_bev_ap40": 52.0289
+    },
+    {
+      "epoch": 38,
+      "moderate_3d_ap40": 39.6475,
+      "moderate_bev_ap40": 52.0246
+    },
+    {
+      "epoch": 40,
+      "moderate_3d_ap40": 39.602,
+      "moderate_bev_ap40": 51.9961
+    }
+  ]
+}

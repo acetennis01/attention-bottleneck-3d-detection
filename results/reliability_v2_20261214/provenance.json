@@ -1,0 +1,70 @@
+{
+  "exported_at": "2026-12-16T02:37:55.396782+00:00",
+  "scope": "KITTI seed-zero reliability V2: completed training pair and 33 full-validation cases",
+  "files": {
+    "evaluation/comparison.json": {
+      "sha256": "216e0e1f41ebe03d03716ede5984041e0625c17035d49237ed6a8208a62778cf",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_corruptions_20261214_seed0/comparison.json"
+    },
+    "evaluation/plan.json": {
+      "sha256": "0b53cac1c6f00fe63f256bd161cf54d621f0b289f4a36be49deaa2b79aef7186",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_corruptions_20261214_seed0/plan.json"
+    },
+    "evaluation/preflight.json": {
+      "sha256": "c92db2e9ff9f3a4f7b712a1e753c53a640774dd826a65e32ad2a4360f74d9910",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_corruptions_20261214_seed0/preflight.json"
+    },
+    "evaluation/queue_status.json": {
+      "sha256": "e441d5d992909a0f75924593682982b6db6ea1e5c77e5d120af4d5f18283b574",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_corruptions_20261214_seed0/queue_status.json"
+    },
+    "training/plan.json": {
+      "sha256": "38893701a363a926c0a7f8c91cdd51ba643d18830a697b41b3c35a84a1be0771",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/plan.json"
+    },
+    "training/queue_status.json": {
+      "sha256": "241252a9a70c2c67b749d1d3783aec0a534acc71bfc0d0a6b23c8e8d0d2a7a06",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/queue_status.json"
+    },
+    "configs/guided.py": {
+      "sha256": "cc57097c6c593c789ab231e1363f3f52239cf1d2ef2266622248ac40cb21fa1c",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/configs/guided.py"
+    },
+    "training/guided/study_progress.json": {
+      "sha256": "72abfcf106dc29382c8155be7807d83555a9a51ff739cccbddeb09c53567e855",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/guided/study_progress.json"
+    },
+    "training/guided/quality_probe_epoch_4.json": {
+      "sha256": "8a0c50582504639abd6d2c7f41012dffe6f437125306187471da89ae60e2f17d",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/guided/quality_probe_epoch_4.json"
+    },
+    "training/guided/preflight.json": {
+      "sha256": "a997c0c5227b11a485104d27edec846604a75d2cf7d592b599cb0b421a561973",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/preflight_guided_01/preflight.json"
+    },
+    "training/guided/validation_history.json": {
+      "sha256": "2edc688378b4b72d8d50a65b801867c275fc7a24746ed3bbaca1f3e9f2afbec9",
+      "source": "Derived from /home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/guided.log"
+    },
+    "configs/unguided.py": {
+      "sha256": "3aadfd1a3063a7983dc9f8bf24006fd8d4133322541450a15b45eb36b84615d2",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/configs/unguided.py"
+    },
+    "training/unguided/study_progress.json": {
+      "sha256": "e72b13b4cf51b6cae7c4581dba216b3eb4fd97cd33efcdfdb517545840ac9312",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/unguided/study_progress.json"
+    },
+    "training/unguided/quality_probe_epoch_4.json": {
+      "sha256": "81a5e7c75937b889a74909749647da3280adc2c9dfc5b5693e9ea74a1b71bc25",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/unguided/quality_probe_epoch_4.json"
+    },
+    "training/unguided/preflight.json": {
+      "sha256": "268ae348c08184e85b9495f56d33585cb82a507271ca1355ddfd3432b5f3cc36",
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/preflight_unguided_01/preflight.json"
+    },
+    "training/unguided/validation_history.json": {
+      "sha256": "1cc89c477da13b74dbb69b60562d149aad2c1c5ac50199a957ed42aba4191060",
+      "source": "Derived from /home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/unguided.log"
+    }
+  }
+}

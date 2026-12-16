@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "smoke_only": false,
+  "production_config_sha256": "cc57097c6c593c789ab231e1363f3f52239cf1d2ef2266622248ac40cb21fa1c",
+  "start_microbatch": 0,
+  "protected_tensors": 126,
+  "started_at": "2026-12-14T20:18:43.742167+00:00",
+  "resumed": false,
+  "expected_total_updates": 6190,
+  "completed_microbatches": 49520,
+  "optimizer_updates": 6190,
+  "latest_loss": 0.0949813574552536,
+  "updated_at": "2026-12-14T23:16:17.877363+00:00",
+  "completed_epochs": 40,
+  "aligned_recovery_checkpoint": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0/guided/aligned_epoch_40.pth",
+  "frozen_lidar_and_head_unchanged": true,
+  "completed_at": "2026-12-14T23:17:45.296615+00:00"
+}

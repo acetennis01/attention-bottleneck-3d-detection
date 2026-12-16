@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "arm": "guided",
+      "strict_load": true,
+      "frozen_tensors_identical": 126,
+      "cases": 13,
+      "samples": 26,
+      "label_free_prediction": true,
+      "buffers_unchanged": true
+    },
+    {
+      "arm": "unguided",
+      "strict_load": true,
+      "frozen_tensors_identical": 126,
+      "cases": 13,
+      "samples": 26,
+      "label_free_prediction": true,
+      "buffers_unchanged": true
+    },
+    {
+      "arm": "lidar",
+      "strict_load": true,
+      "frozen_tensors_identical": 126,
+      "cases": 7,
+      "samples": 14,
+      "label_free_prediction": true,
+      "buffers_unchanged": true
+    }
+  ],
+  "plan_sha256": "0b53cac1c6f00fe63f256bd161cf54d621f0b289f4a36be49deaa2b79aef7186"
+}

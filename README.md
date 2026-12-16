@@ -12,10 +12,10 @@ paper's model name is **ABFuse**. Class names are retained for checkpoint compat
 
 ## Results at a glance
 
-The next reliability research configuration is documented in
-[Reliability V2](docs/RELIABILITY_V2.md): improved input-quality descriptors,
-balanced supervision and matched KITTI guided/unguided retraining configs.
-This is an untrained architecture, not an update to the scores below.
+[Reliability V2](results/reliability_v2_20261214/README.md) completed matched
+40-epoch KITTI training and 33 full-validation evaluations. Best clean moderate
+3D AP40: **41.54 guided / 40.97 unguided**; guided scores higher in all 13
+evaluated conditions. These single-seed results are a separate research follow-up.
 
 The current reference is **gated ABFuse**. KITTI uses ResNet-50/FPN,
 PointPillars, width 256 and eight bottleneck tokens; nuScenes uses
@@ -37,8 +37,8 @@ and Cyclist, and nuScenes mAP/NDS are percentages.
 
 Explicit camera absence bypasses fusion using a supplied availability flag;
 black or shuffled images do not automatically trigger that path. Corruptions
-can underperform LiDAR-only. Learned reliability is a separate exploratory
-pilot with mixed gains, not a replacement for the reference checkpoint.
+can underperform LiDAR-only. November's reliability pilot had mixed gains;
+the completed V2 comparison above remains separate from the submitted reference.
 The KITTI width study changes fusion width, not the camera backbone;
 completed gated multi-scale nuScenes results are not claimed.
 
@@ -52,6 +52,7 @@ root, with the project installed at `projects/myfusion`.
 | KITTI gated reference, ResNet-50/FPN, B8 | `configs/kitti_gated_b8.py` | [Matched studies](docs/GATED_STUDIES_20261113.md), [completed results](results/gated_studies_20261113/README.md) |
 | nuScenes gated TransFusion-L / Swin-Tiny | `configs/transfusion_l_gated_swint_nuscenes.py` | [Completed comparison](results/part_b_20261109/README.md) |
 | KITTI learned-reliability pilots and latency | Generated matched configs | [Reproduction guide](docs/SENSOR_RELIABILITY.md), [results](results/sensor_reliability_20261120/README.md) |
+| KITTI reliability V2 guided / unguided | `configs/kitti_reliability_v2{,_unguided}.py` | [Implementation](docs/RELIABILITY_V2.md), [completed results](results/reliability_v2_20261214/README.md) |
 | KITTI LiDAR-only control | `configs/pointpillars_lidar_control_eb48.py` | [Historical reference](EVALUATION.md) |
 | KITTI controlled token sweep, ResNet-18 | `configs/kitti_bottleneck_b{1,2,4,8,16}.py` | [Protocol](docs/KITTI_BOTTLENECK_SMOKE.md), [completed results](docs/KITTI_BOTTLENECK_RESULTS.md) |
 | KITTI larger, ResNet-50/FPN, eight tokens | `configs/kitti_camera_v2.py` | [Architecture and training](CAMERA_FOCUSED_V2.md) |
