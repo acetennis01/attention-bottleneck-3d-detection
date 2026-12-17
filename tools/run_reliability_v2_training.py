@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+from datetime import datetime, timezone
 import fcntl
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ LIDAR_SHA = '296b97413d3f6813f6c75cb481a575ad10e9d1bee7126c8b2c7da41abd6d0d5b'
 FROZEN = ('voxel_encoder.', 'middle_encoder.', 'backbone.', 'neck.', 'bbox_head.')
 
 
-def plan(root):
+def plan(root, seed=None):
     import torch
     from mmengine.config import Config
     from mmengine.utils import import_modules_from_strings
@@ -24,10 +25,13 @@ def plan(root):
     from mmdet3d.utils import register_all_modules
     if (root/'plan.json').exists():
         record = json.loads((root/'plan.json').read_text())
+        if seed is not None and record['seed'] != seed:
+            raise ValueError(f'Existing training root uses seed {record["seed"]}, requested {seed}')
         assert sha(root/'initializer.pth') == record['initializer_sha256']
         for arm in ARMS:
             assert sha(root/'configs'/f'{arm}.py') == record['configs'][arm]
         return record
+    seed = 0 if seed is None else seed
     root.mkdir(parents=True, exist_ok=False)
     (root/'configs').mkdir()
     register_all_modules(init_default_scope=True)
@@ -35,7 +39,8 @@ def plan(root):
     cfg = Config.fromfile(project/'configs/kitti_reliability_v2.py')
     assert sha(cfg.load_from) == LIDAR_SHA
     import_modules_from_strings(**cfg.custom_imports)
-    torch.manual_seed(0)
+    cfg.randomness.seed = seed
+    torch.manual_seed(seed)
     model = MODELS.build(cfg.model)
     model.init_weights()
     base = torch.load(cfg.load_from, map_location='cpu')['state_dict']
@@ -67,7 +72,7 @@ def plan(root):
         candidate.test_evaluator.pklfile_prefix = str(root/arm/'test_predictions')
         candidate.dump(root/'configs'/f'{arm}.py')
         hashes[arm] = sha(root/'configs'/f'{arm}.py')
-    record = dict(status='planned', order=ARMS, seed=0, epochs=40,
+    record = dict(status='planned', order=ARMS, seed=seed, epochs=40,
                   physical_batch=6, accumulation=8, microbatches_per_epoch=1238,
                   total_microbatches_per_arm=49520, optimizer_updates_per_arm=6190,
                   lidar_initializer_sha256=LIDAR_SHA, initializer_sha256=initializer_sha,
@@ -75,13 +80,13 @@ def plan(root):
                   early_quality_probe=dict(epoch=4, validation_frames=16,
                                            collapse_spread_threshold=.02, mae_threshold=.20),
                   recovery='Full native/archived checkpoints at epochs divisible by four.',
-                  note='Seed-zero training pair only; corruption AP evaluation and additional seeds follow after inspection.')
+                  note='Matched training pair. Select each arm by its best clean validation AP40 before testing corruptions.')
     write(root/'plan.json', record)
     return record
 
 
-def queue(root):
-    record = plan(root)
+def queue(root, seed=None):
+    record = plan(root, seed)
     lock = (root/'queue.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     status = dict(status='running', arms={arm:'pending' for arm in ARMS})
@@ -139,6 +144,103 @@ def queue(root):
         write(root/'queue_status.json', status)
 
 
+def recipe_signature(config, root, arm, record):
+    """Verify and remove only the arm/seed and run-specific output locations."""
+    recipe = config.to_dict()
+    assert recipe.pop('load_from') == str(root/'initializer.pth')
+    assert recipe.pop('work_dir') == str(root/arm)
+    for field, filename in [('val_evaluator', 'val_predictions'),
+                            ('test_evaluator', 'test_predictions')]:
+        assert recipe[field].pop('pklfile_prefix') == str(root/arm/filename)
+    assert recipe['randomness'].pop('seed') == record['seed']
+    assert recipe['model']['fusion_module'].pop('reliability_strength') == (1. if arm == 'guided' else 0.)
+    monitor, = (hook for hook in recipe['custom_hooks'] if hook['type'] == 'ReliabilityTrainingMonitor')
+    assert monitor.pop('initializer_checkpoint') == str(root/'initializer.pth')
+    assert monitor.pop('initializer_sha256') == record['initializer_sha256']
+    return recipe
+
+
+def plan_suite(root, reference, seeds):
+    from mmengine.config import Config
+    from projects.myfusion.tools.gated_study_plan import changed_paths
+
+    if not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 1:
+        raise ValueError('Use distinct positive training seeds')
+    if root.exists():
+        raise FileExistsError(f'Use a fresh training suite root: {root}')
+    baseline = plan(reference, seed=0)
+    for arm in ARMS:
+        assert json.loads((reference/arm/'study_progress.json').read_text())['status'] == 'complete'
+    expected = recipe_signature(Config.fromfile(reference/'configs/guided.py'),
+                                reference, 'guided', baseline)
+    assert expected == recipe_signature(Config.fromfile(reference/'configs/unguided.py'),
+                                       reference, 'unguided', baseline)
+    root.mkdir(parents=True)
+    pairs = []
+    for seed in seeds:
+        pair_root = root/f'seed_{seed}'
+        # A separate planner process keeps each seed independent of the previous one.
+        subprocess.run([sys.executable, __file__, 'plan', '--root', str(pair_root),
+                        '--seed', str(seed)], check=True)
+        candidate = plan(pair_root, seed)
+        assert candidate['initializer_sha256'] != baseline['initializer_sha256']
+        assert candidate['lidar_initializer_sha256'] == baseline['lidar_initializer_sha256']
+        for arm in ARMS:
+            config = Config.fromfile(pair_root/'configs'/f'{arm}.py')
+            differences = changed_paths(expected, recipe_signature(config, pair_root, arm, candidate))
+            assert not differences, f'Seed {seed} {arm} changed the seed-zero recipe: {differences}'
+        pairs.append(dict(seed=seed, root=str(pair_root), plan_sha256=sha(pair_root/'plan.json'),
+                          initializer_sha256=candidate['initializer_sha256'], arms=list(ARMS)))
+    assert len({pair['initializer_sha256'] for pair in pairs}) == len(pairs)
+    suite = dict(reference_root=str(reference), reference_plan_sha256=sha(reference/'plan.json'),
+                 pairs=pairs, runs=2*len(pairs), epochs_per_arm=baseline['epochs'],
+                 optimizer_updates_per_arm=baseline['optimizer_updates_per_arm'],
+                 recipe_verified_against_seed_zero=True)
+    write(root/'suite.json', suite)
+    return suite
+
+
+def queue_suite(root):
+    suite = json.loads((root/'suite.json').read_text())
+    reference = Path(suite['reference_root'])
+    assert sha(reference/'plan.json') == suite['reference_plan_sha256']
+    with (root/'queue.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        summaries = {str(pair['seed']): dict(status='pending', root=pair['root'],
+                                           arms={arm: 'pending' for arm in ARMS})
+                     for pair in suite['pairs']}
+        status = dict(status='running', total_runs=suite['runs'], pairs=summaries)
+        try:
+            for pair in suite['pairs']:
+                pair_root = Path(pair['root'])
+                pair_status = summaries[str(pair['seed'])]
+                assert sha(pair_root/'plan.json') == pair['plan_sha256']
+                status.update(active_seed=pair['seed'], active_root=str(pair_root))
+                pair_status['status'] = 'running'
+                write(root/'queue_status.json', status)
+                with (root/'suite.log').open('a') as log:
+                    subprocess.run([sys.executable, __file__, 'queue', '--root', str(pair_root),
+                                    '--seed', str(pair['seed'])],
+                                   stdout=log, stderr=subprocess.STDOUT, check=True)
+                completed = json.loads((pair_root/'queue_status.json').read_text())
+                assert completed['status'] == 'complete'
+                for arm in ARMS:
+                    progress = json.loads((pair_root/arm/'study_progress.json').read_text())
+                    assert progress['status'] == 'complete'
+                    assert progress['completed_epochs'] == suite['epochs_per_arm']
+                    assert progress['optimizer_updates'] == suite['optimizer_updates_per_arm']
+                pair_status.update(status='complete', arms=completed['arms'])
+                write(root/'queue_status.json', status)
+            status.update(status='complete', active_seed=None, active_root=None,
+                          completed_at=datetime.now(timezone.utc).isoformat())
+        except BaseException as error:
+            pair_status['status'] = 'failed'
+            status.update(status='failed', error=repr(error))
+            raise
+        finally:
+            write(root/'queue_status.json', status)
+
+
 def probe_smoke(root, arm, preflight):
     import torch
     from mmengine.config import Config
@@ -164,8 +266,11 @@ def probe_smoke(root, arm, preflight):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('plan', 'queue', 'probe-smoke'))
+    parser.add_argument('mode', choices=('plan', 'queue', 'plan-suite', 'queue-suite', 'probe-smoke'))
     parser.add_argument('--root', type=Path, required=True)
+    parser.add_argument('--seed', type=int)
+    parser.add_argument('--seeds', type=int, nargs='+')
+    parser.add_argument('--seed-zero-root', type=Path)
     parser.add_argument('--arm', choices=ARMS)
     parser.add_argument('--preflight', type=Path)
     args = parser.parse_args()
@@ -173,5 +278,13 @@ if __name__ == '__main__':
         if args.arm is None or args.preflight is None:
             parser.error('probe-smoke requires --arm and --preflight')
         probe_smoke(args.root.resolve(), args.arm, args.preflight)
+    elif args.mode == 'plan-suite':
+        if args.seed_zero_root is None or args.seeds is None:
+            parser.error('plan-suite requires --seed-zero-root and --seeds')
+        plan_suite(args.root.resolve(), args.seed_zero_root.resolve(), args.seeds)
+    elif args.mode == 'queue-suite':
+        queue_suite(args.root.resolve())
     else:
-        (plan if args.mode == 'plan' else queue)(args.root.resolve())
+        if args.seed is not None and args.seed < 0:
+            parser.error('--seed must be nonnegative')
+        (plan if args.mode == 'plan' else queue)(args.root.resolve(), args.seed)
