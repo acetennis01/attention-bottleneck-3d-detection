@@ -67,7 +67,7 @@ def sources():
             ('fusion', 'transforms', 'hooks', 'tools')}
 
 
-def plan(training, output):
+def plan(training, output, lidar_pair_only=False):
     from mmengine.config import Config
     if output.exists():
         raise FileExistsError('Use a fresh evaluation root')
@@ -95,10 +95,13 @@ def plan(training, output):
                          original_lidar_sha256=recipe['lidar_initializer_sha256'],
                          exact_feature_bypass=True)
     assert cfg.model.type == 'ReliabilityMBTDetectorV2'
+    selected = jobs()
+    if lidar_pair_only:
+        selected = [(a, c, s) for a, c, s in selected if a in ARMS and c.startswith('lidar_')]
     record = dict(training_root=str(training), created_at=datetime.now(timezone.utc).isoformat(),
                   selection='Best clean overall moderate 3D AP40, fixed across corruptions',
-                  seed=0, validation_samples=3769, arms=arms, sources=sources(),
-                  jobs=[dict(arm=a, condition=c, severity=s) for a, c, s in jobs()],
+                  seed=recipe['seed'], validation_samples=3769, arms=arms, sources=sources(),
+                  jobs=[dict(arm=a, condition=c, severity=s) for a, c, s in selected],
                   corruption_rng='SeedSequence([0, sample_idx]); identical inputs for all arms',
                   quality_order=['camera', 'lidar'],
                   quality_targets='Synthetic degradation: 1-severity for affected sensor',

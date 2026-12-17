@@ -137,6 +137,40 @@ def repeat_plan(controls_root, output):
     write(output/'plan.json', record)
 
 
+def fixed_plan(native_root, output):
+    native, files = reference_files(native_root)
+    assert len(native['results']) == 12
+    source_plan = native['plan']
+    assert source_plan['sources'] == sources()
+    cases = [(c, s) for c, s in CASES if c.startswith('lidar_')]
+    arms = {'guided': source_plan['arms']['guided'].copy()}
+    arms['guided']['evaluation_reliability_strength'] = 1.
+    references = {}
+    jobs = []
+    for condition, severity in cases:
+        path, row = completed(native_root, 'guided', condition, severity)
+        assert row in native['results'] and row['normalization_buffers_unchanged']
+        assert row['checkpoint_sha256'] == arms['guided']['checkpoint_sha256']
+        assert row['config_sha256'] == arms['guided']['config_sha256']
+        scores = path.with_name('quality_scores.npz')
+        references[key_for('guided', condition, severity)] = dict(
+            report=str(path), report_sha256=sha(path),
+            scores=str(scores), scores_sha256=sha(scores))
+        jobs.append(dict(arm='guided', condition=condition, severity=severity, score_mode='fixed'))
+    # The guided validation dataset is shared by both arms and the fixed pass.
+    from mmengine.config import Config
+    annotation = Config.fromfile(arms['guided']['config']).test_evaluator.ann_file
+    record = dict(created_at=now(), study='lidar_fixed', seed=source_plan['seed'], arms=arms,
+                  references=references, jobs=jobs, validation_samples=FRAMES,
+                  sources=source_plan['sources'], reference_files=files,
+                  annotation_hashes={annotation: sha(annotation)}, shuffle_seed=SEED,
+                  quality_order=['camera', 'lidar'],
+                  fixed_control='Within each condition, apply the mean predicted log-quality ratio '
+                                'as a constant guidance bias with strength 1.')
+    output.mkdir(parents=True, exist_ok=False)
+    write(output/'plan.json', record)
+
+
 def quality_bias(scores):
     import numpy as np
 
@@ -247,7 +281,7 @@ def smoke(output):
     checks = []
     predictions = 0
     frames = [0, 2132]
-    repeating = record.get('study') == 'lidar_score_repeat'
+    lidar_only = record.get('study') in ('lidar_score_repeat', 'lidar_fixed')
     for arm in record['arms']:
         cfg = config_for(record, arm, 'clean', 0., output)
         import_modules_from_strings(**cfg.custom_imports)
@@ -255,7 +289,7 @@ def smoke(output):
         model.load_state_dict(torch.load(cfg.load_from, map_location='cpu')['state_dict'], strict=True)
         cases = (list(dict.fromkeys((job['condition'], job['severity'])
                                     for job in record['jobs'] if job['arm'] == arm))
-                 if repeating else [('clean', 0.), ('camera_blur', .75), ('lidar_noise', .75)])
+                 if lidar_only else [('clean', 0.), ('camera_blur', .75), ('lidar_noise', .75)])
         for condition, severity in cases:
             case = config_for(record, arm, condition, severity, output)
             dataset = DATASETS.build(deepcopy(case.test_dataloader.dataset))
@@ -356,6 +390,10 @@ def evaluate(output, job_index, destination):
         gates = torch.stack(observer.gates).numpy()
         np.testing.assert_allclose(quality, expected, rtol=1e-6, atol=1e-6)
         np.testing.assert_array_equal(used, replacement)
+        if mode == 'fixed':
+            biases = quality_bias(used)
+            assert np.ptp(biases) == 0
+            assert abs(float(biases[0])-float(quality_bias(quality).mean(dtype=np.float64))) < 1e-6
         arrays = dict(predicted_quality=quality, used_quality=used, camera_gate=gates)
         if donors is not None:
             arrays['donor_index'] = donors
