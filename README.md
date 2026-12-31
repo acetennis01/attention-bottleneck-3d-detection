@@ -12,6 +12,8 @@ paper's model name is **ABFuse**. Class names are retained for checkpoint compat
 
 ## Results at a glance
 
+[What ABFuse shows about sensor reliability](docs/RELIABILITY_FINDINGS.md) summarizes the architecture, tests, and findings.
+
 [Reliability V2](results/reliability_v2_20261214/README.md) completed matched
 40-epoch KITTI training and 33 full-validation evaluations. Best clean moderate
 3D AP40: **41.54 guided / 40.97 unguided**; guided scores higher in all 13
