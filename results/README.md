@@ -9,6 +9,12 @@ Use one selected checkpoint for all metrics of a model, not separate metric maxi
 
 [Completed KITTI comparison](reliability_v2_20261214/README.md): 33 full-validation evaluations after matched 40-epoch training. Clean moderate 3D AP40: **41.54 guided / 40.97 unguided / 38.69 LiDAR-only**. Seed 0; epoch-20 checkpoints fixed across corruptions.
 
+[Reliability follow-up](reliability_v2_followup_20261230/README.md): score controls, multi-seed replication and held-out LiDAR noise. The detection gain was consistent for moderate and severe independent noise and did not carry over to the tested correlated noise.
+
+## Averaged-model camera absence
+
+[November 22 full-validation evaluation](nuscenes_average_absence_20261122/README.md) fills the missing averaged nuScenes entry: **63.62 mAP / 68.86 NDS**, with zero aligned camera content and the trained fusion residual retained. Gated native absence scores 64.43 / 69.24; the protocols differ in fallback handling.
+
 ## Sensor reliability and latency
 
 [November 20 results](sensor_reliability_20261120/README.md): 46 KITTI corruption evaluations, matched six-epoch reliability pilots, fusion/detector timings, and quality-head diagnosis. Pilot gains are mixed; diagnostic head refits are not new detector AP results.

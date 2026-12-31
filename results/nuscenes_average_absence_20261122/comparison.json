@@ -1,0 +1,64 @@
+{
+  "status": "complete",
+  "validation_samples": 6019,
+  "units": "Percentages and percentage-point differences",
+  "averaged_checkpoint_sha256": "e87fb58195ed7ef692eb9b3f6193727a6c811de73c3125bd03c0ffe5bca8156e",
+  "gated_checkpoint_sha256": "691beda2e84cf33c64ebf26fc513b1a20717dfd4d48443c728aed3628e195639",
+  "averaged_absence_policy": "Zero aligned camera content; retain trained averaged fusion residual; no bypass added",
+  "gated_absence_policy": "Native explicit-availability LiDAR bypass",
+  "caveat": "Comparison includes training and absence-handling differences; does not isolate gating. Images still loaded and encoded. Single-seed validation, not camera-only inference or automatic absence detection.",
+  "results": [
+    {
+      "mode": "correct",
+      "averaged": {
+        "mAP": 64.79498294958124,
+        "NDS": 69.3897358537647
+      },
+      "gated": {
+        "mAP": 64.78970603175472,
+        "NDS": 69.40300180619856
+      }
+    },
+    {
+      "mode": "black",
+      "averaged": {
+        "mAP": 61.84035000174353,
+        "NDS": 67.69330280397394
+      },
+      "gated": {
+        "mAP": 62.44056564348342,
+        "NDS": 67.93153296971168
+      }
+    },
+    {
+      "mode": "shuffled",
+      "averaged": {
+        "mAP": 63.37317190448737,
+        "NDS": 68.66990360282317
+      },
+      "gated": {
+        "mAP": 63.746250943963645,
+        "NDS": 68.83243404961321
+      }
+    },
+    {
+      "mode": "missing",
+      "averaged": {
+        "mAP": 63.618729387543326,
+        "NDS": 68.85660918814949
+      },
+      "gated": {
+        "mAP": 64.43242933908458,
+        "NDS": 69.23597389681575
+      }
+    }
+  ],
+  "gated_minus_averaged_absence_pp": {
+    "mAP": 0.8136999515412526,
+    "NDS": 0.3793647086662588
+  },
+  "averaged_clean_minus_absence_pp": {
+    "mAP": 1.176253562037914,
+    "NDS": 0.5331266656152138
+  }
+}

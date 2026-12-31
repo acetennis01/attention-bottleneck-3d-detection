@@ -1,0 +1,31 @@
+{
+  "status": "preflight_passed",
+  "mode": "missing",
+  "source_config": "/home/yab/mmdetection3d/work_dirs/abfuse_average_missing_20261122_Zg7raE/projects/myfusion/results/saved_configs/nuscenes_transfusion_swint_b8.py",
+  "checkpoint": "/home/yab/mmdetection3d/work_dirs/transfusion_l_mbt_swint_e256_b8_seed0/best_NuScenes metric_pred_instances_3d_NuScenes_NDS_iter_110000.pth",
+  "checkpoint_sha256": "e87fb58195ed7ef692eb9b3f6193727a6c811de73c3125bd03c0ffe5bca8156e",
+  "optimizer_updates": 0,
+  "explicit_camera_absence": true,
+  "source_config_sha256": "481151d36551249cadc862c4dd99ea9683a828f231806fc05563e2b835da8a2e",
+  "missing_policy": "zero_camera_content",
+  "absence_protocol": "All six views excluded; zero aligned camera content after normalization; original averaged bottlenecks and trained residual retained; no LiDAR bypass added.",
+  "evaluator_sha256": "fd838548387dbf48ff8ac0c180b52daf7c9f05d0917961b90804525260cb5111",
+  "annotation_sha256": "bd3a18bc8659ac8b0f6a400d342654352dce62d9083e0e26404c1d91cf5f0016",
+  "strict_checkpoint_load_passed": true,
+  "validation_samples": 6019,
+  "input_preflight": {
+    "actual_black_pixels_zero": true,
+    "six_shuffled_paths_changed": true,
+    "same_lidar_and_calibration": true,
+    "shuffle_seed": 0
+  },
+  "average_absence_preflight": {
+    "real_sample_camera_independence": true,
+    "all_view_weights_zero": true,
+    "clean_features_exactly_restored": true,
+    "trained_residual_retained": true,
+    "real_sample_max_abs_residual": 0.0551098994910717
+  },
+  "note": "One real sample only; no full-validation metrics measured.",
+  "elapsed_seconds": 17.74413911999727
+}

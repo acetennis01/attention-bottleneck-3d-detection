@@ -4,7 +4,7 @@ No training hooks, optimizer, weight conversion, or architecture changes are
 allowed. Black means zero RGB/BGR pixels BEFORE normalization, not zero features.
 Shuffling replaces the complete six-camera bundle while retaining target-scene
 LiDAR, annotations, and calibration. This is an OOD dependence test. Missing
-uses the gated model's explicit absence signal, not an automatic black detector.
+uses an explicitly selected absence protocol, not an automatic black detector.
 """
 import argparse
 from copy import deepcopy
@@ -17,10 +17,12 @@ import time
 import numpy as np
 import torch
 from mmengine.config import Config
-from mmengine.dataset import Compose
+from mmengine.dataset import Compose, pseudo_collate
 from mmengine.runner import Runner, set_random_seed
 from mmengine.utils import import_modules_from_strings
 from mmdet3d.utils import register_all_modules
+
+from projects.myfusion.tools.camera_absence import AverageCameraAbsence
 
 
 CORRUPTIONS = {'BlackImage', 'ShuffleNuScenesImagePaths'}
@@ -55,18 +57,26 @@ def camera_pipeline(pipeline, mode, info_file, seed=0):
     return result
 
 
-def configure_availability(fusion, mode):
+def configure_availability(fusion, mode, missing_policy='native_fallback'):
     """Keep corruption and known-absence interventions distinct."""
     if fusion.get('camera_mode', 'present') != 'present':
         raise ValueError('Use a source config with camera_mode=present')
     if mode == 'missing':
+        if missing_policy == 'zero_camera_content':
+            if fusion.get('type') != 'NuScenesCameraFocusedMBTBEVFusionV2':
+                raise ValueError('Zero-content absence requires the historical averaged model')
+            return
         if 'camera_mode' not in fusion or fusion.get('bypass_missing') is not True:
             raise ValueError('Missing mode requires explicit gated-model fallback')
         fusion['camera_mode'] = 'missing'
 
 
-def check_availability(mode, inputs, result):
+def check_availability(mode, inputs, result, missing_policy='native_fallback'):
     if mode == 'missing':
+        if missing_policy == 'zero_camera_content':
+            if result['image_valid_mask'].any() or result['aligned_image_rms'].item() != 0:
+                raise RuntimeError('Missing-camera evaluation retained camera content')
+            return
         if result['camera_available'].any():
             raise RuntimeError('Explicit missing mode retained an available camera')
         if not torch.equal(inputs[1], result['bev_features']):
@@ -99,13 +109,64 @@ def check_camera_inputs(dataset, clean_pipeline, info_file):
                 same_lidar_and_calibration=True, shuffle_seed=0)
 
 
+def preflight_average_absence(model, dataset):
+    """Verify the intervention on real cached features, then restore clean use."""
+    model.eval()
+    captured = []
+    handle = model.fusion_module.register_forward_hook(
+        lambda module, inputs, kwargs, result: captured.append((inputs, kwargs)),
+        with_kwargs=True)
+    try:
+        with torch.no_grad():
+            batch = model.data_preprocessor(pseudo_collate([dataset[0]]), training=False)
+            model(**batch, mode='predict')
+    finally:
+        handle.remove()
+    if len(captured) != 1:
+        raise RuntimeError('Expected one real-sample fusion call')
+    inputs, kwargs = captured[0]
+    fusion = model.fusion_module
+    with torch.no_grad():
+        clean = fusion(*inputs, **kwargs)['bev_features']
+        absence = AverageCameraAbsence(fusion)
+        try:
+            output = fusion(*inputs, **kwargs)
+            different = (-inputs[0] * 3 + 2, *inputs[1:])
+            other = fusion(*different, **kwargs)['bev_features']
+            if not torch.equal(output['bev_features'], other):
+                raise RuntimeError('Absent output still depends on camera content')
+            check_availability('missing', inputs, output, 'zero_camera_content')
+            attention = fusion(*inputs, **kwargs, return_attention=True)['attention']
+            if attention['image_view_height_weights'].any():
+                raise RuntimeError('Absent view retained a sampling weight')
+            delta = (output['bev_features'] - inputs[1]).abs().max().item()
+            if not np.isfinite(delta) or delta == 0:
+                raise RuntimeError('Expected a finite, retained trained fusion residual')
+        finally:
+            absence.remove()
+        if not torch.equal(fusion(*inputs, **kwargs)['bev_features'], clean):
+            raise RuntimeError('Intervention changed clean-model computation')
+    return dict(real_sample_camera_independence=True, all_view_weights_zero=True,
+                clean_features_exactly_restored=True, trained_residual_retained=True,
+                real_sample_max_abs_residual=delta)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True)
     parser.add_argument('--checkpoint', required=True)
     parser.add_argument('--mode', choices=('correct', 'black', 'shuffled', 'missing'), required=True)
     parser.add_argument('--work-dir', required=True)
+    parser.add_argument('--missing-policy', choices=('native_fallback', 'zero_camera_content'),
+                        default='native_fallback',
+                        help='zero_camera_content evaluates the averaged model without adding a bypass')
+    parser.add_argument('--preflight-only', action='store_true',
+                        help='Check one real sample without measuring full-validation AP')
     args = parser.parse_args()
+    if args.mode != 'missing' and args.missing_policy != 'native_fallback':
+        parser.error('--missing-policy applies only to --mode missing')
+    if args.preflight_only and (args.mode != 'missing' or args.missing_policy != 'zero_camera_content'):
+        parser.error('--preflight-only requires averaged-model missing-camera evaluation')
     output = Path(args.work_dir).resolve()
     if output.exists() and any(output.iterdir()):
         raise FileExistsError(output)
@@ -115,7 +176,7 @@ def main():
                   source_config=str(Path(args.config).resolve()),
                   checkpoint=str(Path(args.checkpoint).resolve()),
                   checkpoint_sha256=digest(args.checkpoint), optimizer_updates=0)
-    handle = None
+    handle = absence = None
     try:
         torch.set_num_threads(4)
         set_random_seed(0)
@@ -127,8 +188,17 @@ def main():
             imports.append(name)
         cfg.custom_imports = dict(imports=imports, allow_failed_imports=False)
         import_modules_from_strings(**cfg.custom_imports)
-        configure_availability(cfg.model.fusion_module, args.mode)
+        configure_availability(cfg.model.fusion_module, args.mode, args.missing_policy)
         report['explicit_camera_absence'] = args.mode == 'missing'
+        report['source_config_sha256'] = digest(args.config)
+        if args.mode == 'missing':
+            report['missing_policy'] = args.missing_policy
+            report['absence_protocol'] = (
+                'All six views excluded; zero aligned camera content after normalization; '
+                'original averaged bottlenecks and trained residual retained; no LiDAR bypass added.'
+                if args.missing_policy == 'zero_camera_content' else
+                'Gated model native availability signal selects exact LiDAR feature bypass.')
+        report['evaluator_sha256'] = digest(__file__)
         clean = deepcopy(cfg.test_dataloader.dataset.pipeline)
         if cfg.test_dataloader.dataset.get('indices') is not None:
             raise ValueError('Full validation is required, not a subset')
@@ -164,13 +234,30 @@ def main():
             raise RuntimeError(f'Expected 6019 validation frames, found {len(dataset)}')
         report['validation_samples'] = len(dataset)
         report['input_preflight'] = check_camera_inputs(dataset, clean, info_file)
+        if args.mode == 'missing' and args.missing_policy == 'zero_camera_content':
+            report['average_absence_preflight'] = preflight_average_absence(runner.model, dataset)
+            if args.preflight_only:
+                report.update(status='preflight_passed',
+                              note='One real sample only; no full-validation metrics measured.')
+                return
+            absence = AverageCameraAbsence(runner.model.fusion_module)
+            report['absence_intervention_sha256'] = digest(
+                Path(__file__).with_name('camera_absence.py'))
         gc.collect()
         checked = [0]
+        residual_identity_batches = [0]
+        max_residual = [0.0]
 
         def check_eval(module, inputs, result):
             if module.training:
                 raise RuntimeError('Fusion is not in eval mode')
-            check_availability(args.mode, inputs, result)
+            check_availability(args.mode, inputs, result, args.missing_policy)
+            if absence is not None:
+                delta = result['bev_features'] - inputs[1]
+                if not torch.isfinite(delta).all():
+                    raise RuntimeError('Non-finite averaged-model residual')
+                residual_identity_batches[0] += int(torch.equal(inputs[1], result['bev_features']))
+                max_residual[0] = max(max_residual[0], delta.abs().max().item())
             if checked[0] % 250 == 0:
                 if not result['lidar_token_keep_mask'].all():
                     raise RuntimeError('LiDAR masking active at evaluation')
@@ -196,7 +283,16 @@ def main():
         report.update(status='passed', metrics=values,
                       metrics_summary=str(summary_path), predictions=str(predictions),
                       fusion_eval_batches_checked=checked[0])
-        if args.mode == 'missing':
+        if checked[0] != len(dataset):
+            raise RuntimeError('Fusion intervention was not verified on the entire split')
+        if absence is not None:
+            if absence.calls != len(dataset):
+                raise RuntimeError('Camera sampler intervention missed validation frames')
+            report.update(zero_camera_content_batches=absence.calls,
+                          exact_lidar_feature_identity_batches=residual_identity_batches[0],
+                          max_abs_trained_fusion_residual=max_residual[0],
+                          added_lidar_bypass=False)
+        elif args.mode == 'missing':
             report['exact_lidar_feature_identity_batches'] = checked[0]
     except BaseException as error:
         report.update(status='failed', error=repr(error))
@@ -204,6 +300,8 @@ def main():
     finally:
         if handle is not None:
             handle.remove()
+        if absence is not None:
+            absence.remove()
         report['elapsed_seconds'] = time.monotonic() - started
         (output / 'metrics.json').write_text(json.dumps(report, indent=2) + '\n')
     print('CAMERA EVALUATION PASSED', args.mode, report['metrics'], flush=True)

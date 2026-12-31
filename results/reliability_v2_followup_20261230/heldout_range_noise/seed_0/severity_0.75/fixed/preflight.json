@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "plan_sha256": "226fb559107ca7a3550142bc6a5d7914dd99c5d5afd5c08f20efb76219483793",
+  "paired_predictions": 4,
+  "cases": [
+    {
+      "arm": "guided",
+      "condition": "lidar_correlated_range_noise",
+      "severity": 0.75,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.2645609676837921,
+          0.2818365693092346
+        ],
+        "fixed": [
+          0.26213547587394714,
+          0.23592886328697205
+        ]
+      }
+    }
+  ]
+}

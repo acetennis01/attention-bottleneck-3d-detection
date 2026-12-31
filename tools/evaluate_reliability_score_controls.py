@@ -11,7 +11,8 @@ import sys
 from unittest.mock import patch
 
 from projects.myfusion.tools.evaluate_reliability_v2 import (
-    ARMS, CASES, METRIC, Observer, completed, config_for, sha, sources, write,
+    ARMS, CASES, METRIC, Observer, completed, config_for, configure_cuda_memory,
+    planned_jobs, sha, sources, write,
 )
 
 
@@ -139,10 +140,16 @@ def repeat_plan(controls_root, output):
 
 def fixed_plan(native_root, output):
     native, files = reference_files(native_root)
-    assert len(native['results']) == 12
     source_plan = native['plan']
     assert source_plan['sources'] == sources()
-    cases = [(c, s) for c, s in CASES if c.startswith('lidar_')]
+    heldout = source_plan.get('study') == 'heldout_range_noise'
+    if heldout:
+        [(arm, condition, severity)] = planned_jobs(source_plan)
+        assert arm == 'guided' and len(native['results']) == 1
+        cases = [(condition, severity)]
+    else:
+        assert len(native['results']) == 12
+        cases = [(c, s) for c, s in CASES if c.startswith('lidar_')]
     arms = {'guided': source_plan['arms']['guided'].copy()}
     arms['guided']['evaluation_reliability_strength'] = 1.
     references = {}
@@ -281,7 +288,7 @@ def smoke(output):
     checks = []
     predictions = 0
     frames = [0, 2132]
-    lidar_only = record.get('study') in ('lidar_score_repeat', 'lidar_fixed')
+    selected_only = record.get('study') in ('lidar_score_repeat', 'lidar_fixed')
     for arm in record['arms']:
         cfg = config_for(record, arm, 'clean', 0., output)
         import_modules_from_strings(**cfg.custom_imports)
@@ -289,7 +296,7 @@ def smoke(output):
         model.load_state_dict(torch.load(cfg.load_from, map_location='cpu')['state_dict'], strict=True)
         cases = (list(dict.fromkeys((job['condition'], job['severity'])
                                     for job in record['jobs'] if job['arm'] == arm))
-                 if lidar_only else [('clean', 0.), ('camera_blur', .75), ('lidar_noise', .75)])
+                 if selected_only else [('clean', 0.), ('camera_blur', .75), ('lidar_noise', .75)])
         for condition, severity in cases:
             case = config_for(record, arm, condition, severity, output)
             dataset = DATASETS.build(deepcopy(case.test_dataloader.dataset))
@@ -399,6 +406,7 @@ def evaluate(output, job_index, destination):
             arrays['donor_index'] = donors
         np.savez_compressed(destination/'quality_scores.npz', **arrays)
         report.update(status='complete', validation_samples=FRAMES,
+                      peak_cuda_reserved_mib=torch.cuda.max_memory_reserved()/1024**2,
                       predicted_quality_verified=True, normalization_buffers_unchanged=True,
                       mean_used_quality=used.mean(0).tolist(), mean_camera_gate=float(gates.mean()),
                       mean_gate_bias=float(quality_bias(used).mean(dtype=np.float64)),
@@ -490,7 +498,7 @@ def main():
         import torch
         from mmdet3d.utils import register_all_modules
         torch.set_num_threads(2)
-        torch.cuda.set_per_process_memory_fraction(.55)
+        configure_cuda_memory()
         register_all_modules(init_default_scope=True)
     if args.mode == 'plan':
         if args.native_root is None or args.switch_root is None:

@@ -1,0 +1,45 @@
+{
+  "bundle_date": "2026-11-22",
+  "scope": "Inference-only historical averaged nuScenes model with all camera content absent",
+  "weights_included": false,
+  "datasets_included": false,
+  "raw_predictions_included": false,
+  "files": {
+    "README.md": {
+      "sha256": "2088dbdade95a8f85e37707b6d9d3dbef2acb63bbf9a8bbf667909df06a4a518",
+      "bytes": 2085
+    },
+    "comparison.json": {
+      "sha256": "885c4d0c80c2a5113b179e453fcae2b2da03e0d1cbdff1d9f6a2fe7080fd7c04",
+      "bytes": 1852
+    },
+    "metrics.json": {
+      "sha256": "650eea6e8d30b4a87fb692f65694f43eb83d6cd7d36b0c67f9d7b95ecf890621",
+      "bytes": 2249
+    },
+    "metrics_summary.json": {
+      "sha256": "2cf4240cd7b7ab72939d03052cbaa1aab9fb72e68deaa9cd4440e45383a6c0a3",
+      "bytes": 5201
+    },
+    "preflight.json": {
+      "sha256": "f4905e18d4e15bb5465bbe6be08f3380e1b5e4555073a078a7ded3c7947f93dc",
+      "bytes": 1643
+    },
+    "protocol.json": {
+      "sha256": "4cb5fa0eee52a50bd3ff51b56886d3df4a0a84ea62a3d3a9f11f13ef8ce58e3d",
+      "bytes": 656
+    },
+    "protocol_tests.xml": {
+      "sha256": "48b23d26c58ceac20d9e0178ca2b5db710bee1c6cb7d5f740a5622dd63d6664c",
+      "bytes": 44633
+    },
+    "resolved_config.py": {
+      "sha256": "481151d36551249cadc862c4dd99ea9683a828f231806fc05563e2b835da8a2e",
+      "bytes": 29413
+    },
+    "source_manifest.json": {
+      "sha256": "0ba72b0e35fca25105017a328446e5036df100650db39b02f9a9c2bc680e0a80",
+      "bytes": 50566
+    }
+  }
+}

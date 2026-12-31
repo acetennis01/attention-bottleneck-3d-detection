@@ -121,6 +121,33 @@ def test_eval_corruption_is_deterministic_and_zero_severity_is_identity(reliabil
     assert torch.equal(first['points'].tensor, second['points'].tensor)
 
 
+def test_heldout_noise_preserves_beams_and_shares_range_error(reliability_modules):
+    _, mod = reliability_modules
+    assert mod.RANGE_NOISE not in mod.CONDITIONS
+    image = np.full((4, 6, 3), 200, np.uint8)
+    original = torch.tensor([[10., 0., 0., .4], [20., 0., 0., .6],
+                             [8., 6., 1., .8], [0., 0., 0., .2]])
+    points = LiDARPoints(original.clone(), points_dim=4)
+
+    def apply(severity, sample_idx):
+        transform = mod.SensorReliabilityCorruption(mod.RANGE_NOISE, severity=severity)
+        result = transform.transform(dict(img=image, points=points, sample_idx=sample_idx))
+        assert np.array_equal(result['img'], image)
+        assert torch.equal(result['points'].tensor[:, 3], original[:, 3])
+        assert torch.equal(points.tensor, original)
+        return result['points'].tensor[:, :3]
+
+    xyz = original[:, :3]
+    moderate, severe = apply(.50, 7), apply(.75, 7)
+    assert torch.equal(severe, apply(.75, 7))
+    assert not torch.equal(severe, apply(.75, 8))
+    assert torch.equal(apply(0, 7), xyz)
+    torch.testing.assert_close(severe - xyz, 1.5 * (moderate - xyz), atol=3e-6, rtol=0)
+    torch.testing.assert_close(torch.linalg.cross(severe, xyz), torch.zeros_like(xyz),
+                               atol=2e-5, rtol=0)
+    torch.testing.assert_close((severe-xyz)[0], (severe-xyz)[1], atol=3e-6, rtol=0)
+
+
 @pytest.mark.parametrize('combination', ['concat', 'add'])
 def test_simple_fusion_preserves_bypass_and_uses_camera(reliability_modules, combination):
     mod, _ = reliability_modules

@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,11 +14,35 @@ import sys
 
 
 ARMS = ('guided', 'unguided')
+RANGE_NOISE = 'lidar_correlated_range_noise'
+RANGE_SEVERITIES = (.50, .75)
 CASES = [('clean', 0.)] + [(name, severity) for name in
         ('camera_dim', 'camera_blur', 'lidar_dropout', 'lidar_noise')
         for severity in (.25, .5, .75)]
 FROZEN = ('voxel_encoder.', 'middle_encoder.', 'backbone.', 'neck.', 'bbox_head.')
 METRIC = 'Kitti metric/pred_instances_3d/KITTI/Overall_3D_AP40_moderate'
+
+
+def configure_cuda_memory():
+    """For shared GPUs, cap allocator memory and check headroom before inference."""
+    import torch
+
+    limit = os.environ.get('ABFUSE_EVAL_MAX_VRAM_MIB')
+    if limit is None:
+        torch.cuda.set_per_process_memory_fraction(.55)
+        return
+    cap_mib = int(limit)
+    free_floor_mib = int(os.environ.get('ABFUSE_EVAL_MIN_FREE_VRAM_MIB', limit))
+    if cap_mib <= 0 or free_floor_mib < cap_mib:
+        raise ValueError('Require 0 < ABFUSE_EVAL_MAX_VRAM_MIB <= ABFUSE_EVAL_MIN_FREE_VRAM_MIB')
+    mib = 1024**2
+    free, total = torch.cuda.mem_get_info()
+    if free < free_floor_mib * mib:
+        raise RuntimeError(f'GPU has {free // mib} MiB free; evaluation requires '
+                           f'{free_floor_mib} MiB before starting (allocator cap {cap_mib} MiB)')
+    torch.cuda.set_per_process_memory_fraction(cap_mib * mib / total)
+    print(f'CUDA memory before evaluation: {free // mib} MiB free; allocator cap {cap_mib} MiB',
+          flush=True)
 
 
 def sha(path):
@@ -45,7 +70,10 @@ def jobs():
 
 def planned_jobs(record):
     selected = [(row['arm'], row['condition'], row['severity']) for row in record['jobs']]
-    if not selected or len(set(selected)) != len(selected) or not set(selected) <= set(jobs()):
+    allowed = set(jobs())
+    if record.get('study') == 'heldout_range_noise':
+        allowed = {('guided', RANGE_NOISE, severity) for severity in RANGE_SEVERITIES}
+    if not selected or len(set(selected)) != len(selected) or not set(selected) <= allowed:
         raise ValueError('Invalid or duplicate evaluation cases')
     return selected
 
@@ -375,6 +403,7 @@ def evaluate(output, arm, condition, severity, destination):
                             quality=torch.stack(observer.scores).numpy(),
                             camera_gate=torch.stack(observer.gates).numpy())
         report.update(status='complete', validation_samples=3769,
+                      peak_cuda_reserved_mib=torch.cuda.max_memory_reserved()/1024**2,
                       metrics={k: float(v) for k, v in metrics.items()},
                       completed_at=datetime.now(timezone.utc).isoformat())
     except BaseException as error:
@@ -450,7 +479,8 @@ def main():
     import torch
     from mmdet3d.utils import register_all_modules
     torch.set_num_threads(2)
-    torch.cuda.set_per_process_memory_fraction(.55)
+    if args.mode in ('smoke', 'evaluate'):
+        configure_cuda_memory()
     register_all_modules(init_default_scope=True)
     if args.mode == 'plan':
         if args.training_root is None:

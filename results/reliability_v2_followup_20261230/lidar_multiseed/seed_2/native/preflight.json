@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "arm": "guided",
+      "strict_load": true,
+      "frozen_tensors_identical": 126,
+      "cases": 6,
+      "samples": 12,
+      "label_free_prediction": true,
+      "buffers_unchanged": true,
+      "all_parameters_unchanged": true,
+      "paired_quality_identical": null,
+      "paired_gate_values": null
+    },
+    {
+      "arm": "unguided",
+      "strict_load": true,
+      "frozen_tensors_identical": 126,
+      "cases": 6,
+      "samples": 12,
+      "label_free_prediction": true,
+      "buffers_unchanged": true,
+      "all_parameters_unchanged": true,
+      "paired_quality_identical": null,
+      "paired_gate_values": null
+    }
+  ],
+  "plan_sha256": "36cbd2e466cbac7db898897a20da3bd9f96b3b337af10c16948ef0908cbaaf84"
+}

@@ -1,0 +1,30 @@
+{
+  "reference_root": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_20261214_seed0",
+  "reference_plan_sha256": "38893701a363a926c0a7f8c91cdd51ba643d18830a697b41b3c35a84a1be0771",
+  "pairs": [
+    {
+      "seed": 1,
+      "root": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1",
+      "plan_sha256": "5cac86ac58e1e675d1fd8a57c4bd986b4edfddc392a8d1fa0dd861f0271c014b",
+      "initializer_sha256": "74161bf01665dd194296898ef7b08d5b0f384034aeeefd6ee7eeec331781b6aa",
+      "arms": [
+        "guided",
+        "unguided"
+      ]
+    },
+    {
+      "seed": 2,
+      "root": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2",
+      "plan_sha256": "5c22a25562092876f77f0279528dac89bdffb0b40bfc1b99fc238e44a3ede32e",
+      "initializer_sha256": "a8c61289e68b8cc04f9234384c27ed398ebbb3e6116eaf3920e831aefe432002",
+      "arms": [
+        "guided",
+        "unguided"
+      ]
+    }
+  ],
+  "runs": 4,
+  "epochs_per_arm": 40,
+  "optimizer_updates_per_arm": 6190,
+  "recipe_verified_against_seed_zero": true
+}

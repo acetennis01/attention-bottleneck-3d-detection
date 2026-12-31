@@ -1,0 +1,536 @@
+{
+  "scope": "Verified KITTI reliability follow-up metrics and training records",
+  "files": {
+    "score_controls/queue_status.json": {
+      "sha256": "f6354a74687a188fa53d4cf5f00e7d66529a2646bbe24d86ed6dc634b35bd359",
+      "bytes": 127,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_score_controls_20261215_seed0/queue_status.json"
+    },
+    "score_controls/plan.json": {
+      "sha256": "cfc29e040c76bf8030b04989d06deedf54463e8b4037d8555a43cbd40f13be2c",
+      "bytes": 32920,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_score_controls_20261215_seed0/plan.json"
+    },
+    "score_controls/preflight.json": {
+      "sha256": "45d714ac37d80281ff45fe8bb6519c4c543f3401ad962323121249092dab3209",
+      "bytes": 2839,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_score_controls_20261215_seed0/preflight.json"
+    },
+    "shuffle_repeat/comparison.json": {
+      "sha256": "2d0273a7ad84002e49061b939611a6804e18c1c5adec6be7ad4e23cf95d64b10",
+      "bytes": 834952,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_score_repeat_20261216_seed0/comparison.json"
+    },
+    "shuffle_repeat/queue_status.json": {
+      "sha256": "a45e4e33acacb04bca77817c0403b51fb25b30b3c50431b0821a78fcc4537d31",
+      "bytes": 127,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_score_repeat_20261216_seed0/queue_status.json"
+    },
+    "shuffle_repeat/plan.json": {
+      "sha256": "f3d88bbe86571d3529daac8a6283c298c37ede217321cfa0ecce33e643b211ee",
+      "bytes": 20662,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_score_repeat_20261216_seed0/plan.json"
+    },
+    "shuffle_repeat/preflight.json": {
+      "sha256": "8dc3b029a670e9fe9c2fdf9ff9ffff3693abebd3c0dc51245869ac24ba913689",
+      "bytes": 5276,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_score_repeat_20261216_seed0/preflight.json"
+    },
+    "lidar_multiseed/comparison.json": {
+      "sha256": "45c2b38259c38bc672691cbf477a2a1b9f1f591abe35f83c5050df1377dddd26",
+      "bytes": 14932,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/comparison.json"
+    },
+    "lidar_multiseed/queue_status.json": {
+      "sha256": "e5ae5d04fb2793b7d51f8b9aa476255acc723496cee2289d375aee4735ea3317",
+      "bytes": 231,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/queue_status.json"
+    },
+    "lidar_multiseed/plan.json": {
+      "sha256": "25083a401b8653692cdb0b977dedc359557a66037385fc32dd9452779be6c09a",
+      "bytes": 10709,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/plan.json"
+    },
+    "lidar_multiseed/seed_1/native/comparison.json": {
+      "sha256": "2c2e5317bb8566ee3e2c73ed47f18339608c809109e6dca01d29e921310b5c8b",
+      "bytes": 157011,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_1/native/comparison.json"
+    },
+    "lidar_multiseed/seed_1/native/queue_status.json": {
+      "sha256": "805e0b864d6181c103b2f40a785d453c1da31f69eb69b786ecaa9dbe02ed689e",
+      "bytes": 281,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_1/native/queue_status.json"
+    },
+    "lidar_multiseed/seed_1/native/preflight.json": {
+      "sha256": "62bf3bb6a37973c17c2e6816501868a7ee63406fd25067ef20ce43f483d37038",
+      "bytes": 779,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_1/native/preflight.json"
+    },
+    "lidar_multiseed/seed_1/fixed/comparison.json": {
+      "sha256": "211f7032a1a265cd15a8eb13a0da8e66d27e60a25d515f9b9dbe0d2edff3389a",
+      "bytes": 150782,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_1/fixed/comparison.json"
+    },
+    "lidar_multiseed/seed_1/fixed/queue_status.json": {
+      "sha256": "a07bef3342eb7176d605b433a4fb666898f3e9a1dbf4d2776d1150be779ae9e5",
+      "bytes": 271,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_1/fixed/queue_status.json"
+    },
+    "lidar_multiseed/seed_1/fixed/preflight.json": {
+      "sha256": "2bd4fe913d9c2012999a1191ca9f9112dcc0bb9db375cde52e52830a749475f6",
+      "bytes": 2275,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_1/fixed/preflight.json"
+    },
+    "lidar_multiseed/seed_2/native/comparison.json": {
+      "sha256": "4d530b771744fdcfcbd3f9456bbccf44d6fabb6251bb40306c68b14f97079671",
+      "bytes": 156983,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_2/native/comparison.json"
+    },
+    "lidar_multiseed/seed_2/native/queue_status.json": {
+      "sha256": "1955a093b374f31fdc79d1f764f540a4c948f715b49395b73b7fa38bce520026",
+      "bytes": 281,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_2/native/queue_status.json"
+    },
+    "lidar_multiseed/seed_2/native/preflight.json": {
+      "sha256": "7db3b5900c303b7140740dc3d6bb7690df844745363a6468fe38f8f84c598787",
+      "bytes": 779,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_2/native/preflight.json"
+    },
+    "lidar_multiseed/seed_2/fixed/comparison.json": {
+      "sha256": "70f954aced3faf925de34648eb9b007279363ee8a2dea9bdc12e1a572e3e61a1",
+      "bytes": 150794,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_2/fixed/comparison.json"
+    },
+    "lidar_multiseed/seed_2/fixed/queue_status.json": {
+      "sha256": "14b24d1545fcccf8c9b2b0d8d9a78d32f0de5f3de7d15d49dab0324e04f64ee6",
+      "bytes": 271,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_2/fixed/queue_status.json"
+    },
+    "lidar_multiseed/seed_2/fixed/preflight.json": {
+      "sha256": "c23c5076a8208da8b7101a891b58b2f4f2c0c8d4990c7aac647abf97854b7cca",
+      "bytes": 2275,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_lidar_multiseed_20261217/seed_2/fixed/preflight.json"
+    },
+    "heldout_range_noise/comparison.json": {
+      "sha256": "dd875789cf991d1d26545195934f093f27cc87de61fd0d02ba0c33c6132655ad",
+      "bytes": 16549,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/comparison.json"
+    },
+    "heldout_range_noise/queue_status.json": {
+      "sha256": "5223aaf0c71c392bbcf3ee16be971c4805440f15bfaf0874be3705669767ca99",
+      "bytes": 275,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/queue_status.json"
+    },
+    "heldout_range_noise/plan.json": {
+      "sha256": "5657679a43068f873579b8e410d254491f17284ee93cdb732d6191861ff6254f",
+      "bytes": 13240,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/plan.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.50/native/comparison.json": {
+      "sha256": "1374dfbe1095e15b9294486100b5aeb92e87ba43c7da02bfa0c9ff86666295ad",
+      "bytes": 23623,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.50/native/comparison.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.50/native/queue_status.json": {
+      "sha256": "aae151c6c35a9283b0ff9bc4b97f27f1b66e9b184428a4afce2bc9397956fae4",
+      "bytes": 293,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.50/native/queue_status.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.50/native/preflight.json": {
+      "sha256": "95f3f73e99da1359bcf7b568a3d61356d957882c8e760423c10db3e9890721a2",
+      "bytes": 452,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.50/native/preflight.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.50/fixed/comparison.json": {
+      "sha256": "868d02bf1f8f73ff3fd61646fb0ee8d06b535ee8c60902772db1ac26c057146e",
+      "bytes": 34848,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.50/fixed/comparison.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.50/fixed/queue_status.json": {
+      "sha256": "f697f3ea060dff0220891ede36804c6fadf45ec5d24af9c9878e36a1924e631a",
+      "bytes": 287,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.50/fixed/queue_status.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.50/fixed/preflight.json": {
+      "sha256": "102e9d4ca920068ae75a1adb46e54c325e9c126bc0e2e37bf7a21e0430bc4961",
+      "bytes": 521,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.50/fixed/preflight.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.75/native/comparison.json": {
+      "sha256": "4963b074b82f51bccf43e7f01ccf0397600627b011dd4f235dc57e0ae631e4b6",
+      "bytes": 23617,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.75/native/comparison.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.75/native/queue_status.json": {
+      "sha256": "964c6ccf0b1dafc3c9b94ac2b5766fc4cf7501573c8213aba873fb8f7c2ee293",
+      "bytes": 294,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.75/native/queue_status.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.75/native/preflight.json": {
+      "sha256": "4128ae2daddfb65659ee85a750db9ce8cf5573caa84555ac8570e8f43f0401ce",
+      "bytes": 452,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.75/native/preflight.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.75/fixed/comparison.json": {
+      "sha256": "af1aa70bc63edd9dd6d533d08135ab5cc9a01cd73fd10d1704da9276a2f0c178",
+      "bytes": 34844,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.75/fixed/comparison.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.75/fixed/queue_status.json": {
+      "sha256": "4f8b7f7c53eeb162a442ed887d089b0d5c3b1c2aff59c562de7c683c1dcbd021",
+      "bytes": 288,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.75/fixed/queue_status.json"
+    },
+    "heldout_range_noise/seed_0/severity_0.75/fixed/preflight.json": {
+      "sha256": "bfa2fb4a8435f6dbd00d1add28864379bba71213f7f8d19e9adad8b1beda6c37",
+      "bytes": 524,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_0/severity_0.75/fixed/preflight.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.50/native/comparison.json": {
+      "sha256": "f93c890e78172997a8a08de9543e98e126e6cee9c3a8fcaf77aeb5966ab666ed",
+      "bytes": 23709,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.50/native/comparison.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.50/native/queue_status.json": {
+      "sha256": "3a80f5f783ae660e445baaafef4b842109409abf57b97a1bdddb5259ec72634f",
+      "bytes": 293,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.50/native/queue_status.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.50/native/preflight.json": {
+      "sha256": "f734ee8edb41468338bf7c958522e3ae20011081ed422716554efd50e349ec81",
+      "bytes": 452,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.50/native/preflight.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.50/fixed/comparison.json": {
+      "sha256": "439a7146280490585e315af8fe0c95efa959bfb28b8f1dfcb2d68dc9598b24f0",
+      "bytes": 34882,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.50/fixed/comparison.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.50/fixed/queue_status.json": {
+      "sha256": "d272f3cfad99247dde381ebdc00dd8c0eecc939ca28046d1a4c7fe3610ca0e83",
+      "bytes": 287,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.50/fixed/queue_status.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.50/fixed/preflight.json": {
+      "sha256": "621cf5728c8f3ef0621ade98a8b6b3620dcc996675934587a7376b129fe7a3b5",
+      "bytes": 522,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.50/fixed/preflight.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.75/native/comparison.json": {
+      "sha256": "89c61bf99210d3f85a279bf1a08175575caa6049838763c8dde962573c8e9f79",
+      "bytes": 23713,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.75/native/comparison.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.75/native/queue_status.json": {
+      "sha256": "d3a6bfa237cba80bff5d2727a4359e683563e9b29113525c88c56eab59ca5dda",
+      "bytes": 294,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.75/native/queue_status.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.75/native/preflight.json": {
+      "sha256": "8df8941c026f102ac47a727622b4037f505449f16fa4d82f6cfe5c49907ccc68",
+      "bytes": 452,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.75/native/preflight.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.75/fixed/comparison.json": {
+      "sha256": "af847d0b919b36e13a5922336336e05c4ac6a01faf2b3151d47bd94aee03d593",
+      "bytes": 34874,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.75/fixed/comparison.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.75/fixed/queue_status.json": {
+      "sha256": "7c3d21a22c4989266681ac0e3abcacc0ff9ab9a3fa25bcf7bb44ba5f108dcd0f",
+      "bytes": 288,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.75/fixed/queue_status.json"
+    },
+    "heldout_range_noise/seed_1/severity_0.75/fixed/preflight.json": {
+      "sha256": "d4ebd9b2648b6db9e3a2892d4eeab6a4e29d14c116ad03e5531f9007934d31b7",
+      "bytes": 525,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_1/severity_0.75/fixed/preflight.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.50/native/comparison.json": {
+      "sha256": "08344ec8c5433430a6d86c9d01b17b97bea7f6ce5f4735a4071b734b725864ae",
+      "bytes": 23712,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.50/native/comparison.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.50/native/queue_status.json": {
+      "sha256": "49eadd0e6d8e3fec6a8e6ea9df5bc201746350f407892b2065dc2dc8de3be238",
+      "bytes": 293,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.50/native/queue_status.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.50/native/preflight.json": {
+      "sha256": "785411c68c546f14c29020f952067284b23e3bf0b9123dbc4021f5de418b49c7",
+      "bytes": 452,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.50/native/preflight.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.50/fixed/comparison.json": {
+      "sha256": "caa254ab6f0668e8b73306505c7edce98d05fb819826edc5bc4ac866bb1ab8f5",
+      "bytes": 34880,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.50/fixed/comparison.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.50/fixed/queue_status.json": {
+      "sha256": "f8e7e4d8a93378c7b0639288ac08e5e375323c37528c6988e7799ad985b4d0fb",
+      "bytes": 287,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.50/fixed/queue_status.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.50/fixed/preflight.json": {
+      "sha256": "9d8d5ec7e60cf8d37499dfa7f06289f4a062b0add8051e68b3d5822b20a640c8",
+      "bytes": 523,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.50/fixed/preflight.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.75/native/comparison.json": {
+      "sha256": "abe930c6ea8f4559f4c1902127ba1fe39935f124ecb817038561f66391807fe0",
+      "bytes": 23708,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.75/native/comparison.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.75/native/queue_status.json": {
+      "sha256": "e7ffa7c0dff15a115ffa7c90a7499709b88d8b29a2f82ec7900c3f375178bd7c",
+      "bytes": 294,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.75/native/queue_status.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.75/native/preflight.json": {
+      "sha256": "bc8b007f16faee58c880fc48fbc780b754f08e13a200771ca1a45fb075dce471",
+      "bytes": 452,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.75/native/preflight.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.75/fixed/comparison.json": {
+      "sha256": "30132346c11e0c6e152cf50ad02fefad2c4296fb97b27c102455625af7f7a439",
+      "bytes": 34876,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.75/fixed/comparison.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.75/fixed/queue_status.json": {
+      "sha256": "881c724dab813c521a4b81b980769b14a3b3da26d4b8ea32f64d0f6eceb7704d",
+      "bytes": 288,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.75/fixed/queue_status.json"
+    },
+    "heldout_range_noise/seed_2/severity_0.75/fixed/preflight.json": {
+      "sha256": "590023fddda0016892389ef11864be0715c65f6cb791f4293921c51a017f11e5",
+      "bytes": 525,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_20261227/seed_2/severity_0.75/fixed/preflight.json"
+    },
+    "heldout_guidance_off/comparison.json": {
+      "sha256": "156c187866901d7333fe41cd92b9d83b307d5d907802046854dafb1c578ce667",
+      "bytes": 19320,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/comparison.json"
+    },
+    "heldout_guidance_off/queue_status.json": {
+      "sha256": "a06c1d3b2f56188e16422fe72de94701439c3d8c7f5d096dbe41bba958bc67d4",
+      "bytes": 233,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/queue_status.json"
+    },
+    "heldout_guidance_off/plan.json": {
+      "sha256": "34f3169f1118580512fc21bb960ec45bd85f253f5159ee333acc098c74a8f275",
+      "bytes": 16925,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/plan.json"
+    },
+    "heldout_guidance_off/seed_0/severity_0.50/comparison.json": {
+      "sha256": "c62c779300e1c0d79f6321a0129cbfd1c35d3d5b35399b23875285278354ac3f",
+      "bytes": 36053,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_0/severity_0.50/comparison.json"
+    },
+    "heldout_guidance_off/seed_0/severity_0.50/queue_status.json": {
+      "sha256": "a055564fc04faf29c4cbec390e9c25476baeb21694a50cb0a8f2b11f4489f5bd",
+      "bytes": 293,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_0/severity_0.50/queue_status.json"
+    },
+    "heldout_guidance_off/seed_0/severity_0.50/preflight.json": {
+      "sha256": "70bc1ae97fcde9003f0e8c460f14190186a1231a1a528c980d34917533f85fe8",
+      "bytes": 617,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_0/severity_0.50/preflight.json"
+    },
+    "heldout_guidance_off/seed_0/severity_0.75/comparison.json": {
+      "sha256": "e95ab0afac3d6b57a82fdfa3dba94234658c3ed40b4d6fb6b9c383523c81baa5",
+      "bytes": 36041,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_0/severity_0.75/comparison.json"
+    },
+    "heldout_guidance_off/seed_0/severity_0.75/queue_status.json": {
+      "sha256": "187b8bc7912b4e9ae08c04950d33f742b8dd368b34aaabeb9569398c5d37b3d2",
+      "bytes": 294,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_0/severity_0.75/queue_status.json"
+    },
+    "heldout_guidance_off/seed_0/severity_0.75/preflight.json": {
+      "sha256": "9c0160246d16ed5659c103df7cb015d19cf4b0cba0c15fed2463fa8cf14ccc2a",
+      "bytes": 617,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_0/severity_0.75/preflight.json"
+    },
+    "heldout_guidance_off/seed_1/severity_0.50/comparison.json": {
+      "sha256": "c91213ecf6204b71d89ebfa0d91c3d8cb09f24a5415a6758668e6a4d72c84d72",
+      "bytes": 36136,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_1/severity_0.50/comparison.json"
+    },
+    "heldout_guidance_off/seed_1/severity_0.50/queue_status.json": {
+      "sha256": "d5d6019099b0ed903dbde79b206b50f099cc47f164b501e60d645fa6a2baa831",
+      "bytes": 293,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_1/severity_0.50/queue_status.json"
+    },
+    "heldout_guidance_off/seed_1/severity_0.50/preflight.json": {
+      "sha256": "d2d56db791944780f2e880d2d7b0f163e3342547b02dfcce87b09446b93e079b",
+      "bytes": 617,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_1/severity_0.50/preflight.json"
+    },
+    "heldout_guidance_off/seed_1/severity_0.75/comparison.json": {
+      "sha256": "f7b397b107525d954bf0b8df010806a6d34b9b5650ff59d51ec5bd3737158b13",
+      "bytes": 36137,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_1/severity_0.75/comparison.json"
+    },
+    "heldout_guidance_off/seed_1/severity_0.75/queue_status.json": {
+      "sha256": "b573944875de2e385f9f2158f7151d7d78358ba62aae009c5333a823333da5ed",
+      "bytes": 294,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_1/severity_0.75/queue_status.json"
+    },
+    "heldout_guidance_off/seed_1/severity_0.75/preflight.json": {
+      "sha256": "891958d299dd3919608a74a9215bdc0f05783129c10e8c7e909e9875971cd8b0",
+      "bytes": 618,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_1/severity_0.75/preflight.json"
+    },
+    "heldout_guidance_off/seed_2/severity_0.50/comparison.json": {
+      "sha256": "121f2578c4bbb9d5919ab8eb1a24dc23bc5931b48af11cfc8e11a107290230a3",
+      "bytes": 36134,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_2/severity_0.50/comparison.json"
+    },
+    "heldout_guidance_off/seed_2/severity_0.50/queue_status.json": {
+      "sha256": "f44a12e11cb2464847f68f5fa72fabaedf160bb1985d43304942f32b687f744f",
+      "bytes": 293,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_2/severity_0.50/queue_status.json"
+    },
+    "heldout_guidance_off/seed_2/severity_0.50/preflight.json": {
+      "sha256": "25289bf8c853c26b498d9ae9cff26b468b4b70ab47371fd2c3763b7e4abfaf65",
+      "bytes": 620,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_2/severity_0.50/preflight.json"
+    },
+    "heldout_guidance_off/seed_2/severity_0.75/comparison.json": {
+      "sha256": "1e56d14b54baeb3bde98b6ede96586f15c6874233e2b0c4de8628c8d6765c5d4",
+      "bytes": 36130,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_2/severity_0.75/comparison.json"
+    },
+    "heldout_guidance_off/seed_2/severity_0.75/queue_status.json": {
+      "sha256": "869c6e3db67aeb3e1c7e67f4b17c049a48aedb2430afd485442dabfea888a8c6",
+      "bytes": 294,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_2/severity_0.75/queue_status.json"
+    },
+    "heldout_guidance_off/seed_2/severity_0.75/preflight.json": {
+      "sha256": "c07e1f57ef43d3fc8998c26ed77fb7ea6a3e8f896897dc17f231418b6fca1130",
+      "bytes": 616,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_range_noise_off_20261227/seed_2/severity_0.75/preflight.json"
+    },
+    "multiseed_training/queue_status.json": {
+      "sha256": "e3c87971ba85f3cac588f2ab61076627f1b7a1a7f294ebaedff189d07d6bc2ef",
+      "bytes": 621,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/queue_status.json"
+    },
+    "multiseed_training/suite.json": {
+      "sha256": "78fa5bde7c5cd6c2f945ce1f3243250a6b65b0e51dc0f917653af65d46111bbe",
+      "bytes": 1075,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/suite.json"
+    },
+    "multiseed_training/seed_1/plan.json": {
+      "sha256": "5cac86ac58e1e675d1fd8a57c4bd986b4edfddc392a8d1fa0dd861f0271c014b",
+      "bytes": 1003,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/plan.json"
+    },
+    "multiseed_training/seed_1/guided/resolved_config.py": {
+      "sha256": "281dd26a2cdea86bcceb589ef7fb0b75783128533d92adf2d313cd0ac9673f0d",
+      "bytes": 20348,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/configs/guided.py"
+    },
+    "multiseed_training/seed_1/guided/study_progress.json": {
+      "sha256": "2f121f10bde3ad0df86fbcd9814c8043d19f8b3cc57ac6707ad38e09ce394a71",
+      "bytes": 729,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/guided/study_progress.json"
+    },
+    "multiseed_training/seed_1/guided/quality_probe_epoch_4.json": {
+      "sha256": "485e2f803fd5ed8912d473eaebef2d89c4d772bd8176593f3311ef781f4d7d5e",
+      "bytes": 4274,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/guided/quality_probe_epoch_4.json"
+    },
+    "multiseed_training/seed_1/guided/validation_history.json": {
+      "sha256": "82dd9d029d28808f404a739fc8d7faf00b7f504ba48f22f16735c9cf628924d4",
+      "bytes": 2176,
+      "source": "Derived from /home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/guided.log"
+    },
+    "multiseed_training/seed_1/unguided/resolved_config.py": {
+      "sha256": "ede4c525b060e093dfa8700f5efba07270cc26230e1a9830dd80260b7ebc837e",
+      "bytes": 20354,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/configs/unguided.py"
+    },
+    "multiseed_training/seed_1/unguided/study_progress.json": {
+      "sha256": "bb12bf852e300d6443179a732b3cb30eeea32b9dff9369f9ba215ff0392afeac",
+      "bytes": 731,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/unguided/study_progress.json"
+    },
+    "multiseed_training/seed_1/unguided/quality_probe_epoch_4.json": {
+      "sha256": "2ab24a1bac94cb07ed06ba5a60eba5095e02270fdc42b99a4a77306b8c26f6de",
+      "bytes": 4282,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/unguided/quality_probe_epoch_4.json"
+    },
+    "multiseed_training/seed_1/unguided/validation_history.json": {
+      "sha256": "ba3c58b919f275503f9f14a7da444346c5a92a8de00d77277a91ba07792c554f",
+      "bytes": 2171,
+      "source": "Derived from /home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_1/unguided.log"
+    },
+    "multiseed_training/seed_2/plan.json": {
+      "sha256": "5c22a25562092876f77f0279528dac89bdffb0b40bfc1b99fc238e44a3ede32e",
+      "bytes": 1003,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/plan.json"
+    },
+    "multiseed_training/seed_2/guided/resolved_config.py": {
+      "sha256": "62b65fa1eab345c061c8b00ee66366873b0969646d60865cd99021529e23b61f",
+      "bytes": 20348,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/configs/guided.py"
+    },
+    "multiseed_training/seed_2/guided/study_progress.json": {
+      "sha256": "6738d2b46f976d6dc6d84d6943f878943c8f53b0f364a3c26a9601d7d1a8ee22",
+      "bytes": 729,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/guided/study_progress.json"
+    },
+    "multiseed_training/seed_2/guided/quality_probe_epoch_4.json": {
+      "sha256": "b87f7b221295f0bfacd2d7216ba59e873117f17613862d9de18235c32f4fdaba",
+      "bytes": 4291,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/guided/quality_probe_epoch_4.json"
+    },
+    "multiseed_training/seed_2/guided/validation_history.json": {
+      "sha256": "b7d4fcc70b7a47cf68fe9863634f9e3844bca541d3b67f1113b075c45e87f5c1",
+      "bytes": 2174,
+      "source": "Derived from /home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/guided.log"
+    },
+    "multiseed_training/seed_2/unguided/resolved_config.py": {
+      "sha256": "47bb22c9023137d19028352b1129df8872ef78750bed1cc4c0e191b14a743625",
+      "bytes": 20354,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/configs/unguided.py"
+    },
+    "multiseed_training/seed_2/unguided/study_progress.json": {
+      "sha256": "cbae5dfc9b091882a6e9e20c0b1f1de66e93690ddd93dd6c298a8f19b403e58d",
+      "bytes": 731,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/unguided/study_progress.json"
+    },
+    "multiseed_training/seed_2/unguided/quality_probe_epoch_4.json": {
+      "sha256": "2cbfe3e72afb119d96da69d7806d6c204351145f397fa2a55a3c56ff70e66719",
+      "bytes": 4268,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/unguided/quality_probe_epoch_4.json"
+    },
+    "multiseed_training/seed_2/unguided/validation_history.json": {
+      "sha256": "d8043faec1d539f8af4336ba8c793ac818899d15f0a09f6901d606926f72bed2",
+      "bytes": 2172,
+      "source": "Derived from /home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_multiseed_20261216/seed_2/unguided.log"
+    },
+    "score_controls/guided.json": {
+      "sha256": "61ed1be9fd21d80d286d2c4e28120ccdfd0a6409b6838df6d4d663135caea8da",
+      "bytes": 582678,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_score_controls_20261215_seed0/comparison.json",
+      "source_sha256": "b226f9ad1c5308b1e25977fa7676611968fe8f3742c0fe70552cda9e06fc72c2",
+      "derived": "Exact guided rows from the source report. See plan.json for the exact source plan."
+    },
+    "score_controls/unguided.json": {
+      "sha256": "51c0df7f9fbaa773480f806f2649ddebb44e33e7e779aa5d6c2998756f51153c",
+      "bytes": 582764,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_score_controls_20261215_seed0/comparison.json",
+      "source_sha256": "b226f9ad1c5308b1e25977fa7676611968fe8f3742c0fe70552cda9e06fc72c2",
+      "derived": "Exact unguided rows from the source report. See plan.json for the exact source plan."
+    }
+  },
+  "source_reports": {
+    "score_controls/comparison.json": {
+      "sha256": "b226f9ad1c5308b1e25977fa7676611968fe8f3742c0fe70552cda9e06fc72c2",
+      "bytes": 1199557,
+      "source": "/home/yab/mmdetection3d/work_dirs/kitti_reliability_v2_score_controls_20261215_seed0/comparison.json"
+    }
+  }
+}

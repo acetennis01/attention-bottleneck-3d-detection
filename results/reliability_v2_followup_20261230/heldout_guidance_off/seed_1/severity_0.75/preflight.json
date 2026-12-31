@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "arm": "guided",
+      "strict_load": true,
+      "frozen_tensors_identical": 126,
+      "cases": 1,
+      "samples": 4,
+      "label_free_prediction": true,
+      "buffers_unchanged": true,
+      "all_parameters_unchanged": true,
+      "paired_quality_identical": true,
+      "paired_gate_values": [
+        [
+          0.28928592801094055,
+          0.29097577929496765
+        ],
+        [
+          0.3128294050693512,
+          0.2796701192855835
+        ]
+      ]
+    }
+  ],
+  "plan_sha256": "599a27757639444b19f512afa68bb867cc3e7e28e6f989e708b4034b7be5c6b1"
+}

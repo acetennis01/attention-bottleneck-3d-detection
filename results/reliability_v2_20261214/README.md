@@ -27,4 +27,6 @@ LiDAR-only camera-corruption entries reuse the identical clean input. Single see
 
 [Same-checkpoint guidance on/off](same_checkpoint_on_off/README.md) compares both settings on each epoch-20 checkpoint.
 
+[Reliability follow-up](../reliability_v2_followup_20261230/README.md) covers score controls, new training seeds and held-out LiDAR noise.
+
 [Exact 3D/BEV, per-class and quality metrics](evaluation/comparison.json) · [Training histories](training/) · [Resolved configs](configs/) · [Hashes](provenance.json) · [Implementation and reproduction](../../docs/RELIABILITY_V2.md)

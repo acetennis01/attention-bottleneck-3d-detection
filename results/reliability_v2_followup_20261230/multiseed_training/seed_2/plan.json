@@ -1,0 +1,29 @@
+{
+  "status": "planned",
+  "order": [
+    "guided",
+    "unguided"
+  ],
+  "seed": 2,
+  "epochs": 40,
+  "physical_batch": 6,
+  "accumulation": 8,
+  "microbatches_per_epoch": 1238,
+  "total_microbatches_per_arm": 49520,
+  "optimizer_updates_per_arm": 6190,
+  "lidar_initializer_sha256": "296b97413d3f6813f6c75cb481a575ad10e9d1bee7126c8b2c7da41abd6d0d5b",
+  "initializer_sha256": "a8c61289e68b8cc04f9234384c27ed398ebbb3e6116eaf3920e831aefe432002",
+  "configs": {
+    "guided": "62b65fa1eab345c061c8b00ee66366873b0969646d60865cd99021529e23b61f",
+    "unguided": "47bb22c9023137d19028352b1129df8872ef78750bed1cc4c0e191b14a743625"
+  },
+  "shared_full_initialization": true,
+  "early_quality_probe": {
+    "epoch": 4,
+    "validation_frames": 16,
+    "collapse_spread_threshold": 0.02,
+    "mae_threshold": 0.2
+  },
+  "recovery": "Full native/archived checkpoints at epochs divisible by four.",
+  "note": "Matched training pair. Select each arm by its best clean validation AP40 before testing corruptions."
+}

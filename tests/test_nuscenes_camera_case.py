@@ -79,3 +79,21 @@ def test_missing_checks_every_batch_for_exact_feature_identity():
     result['bev_features'] = lidar + .01
     with pytest.raises(RuntimeError):
         module.check_availability('missing', (None, lidar), result)
+
+
+def test_averaged_absence_requires_separate_policy_and_does_not_add_fallback():
+    fusion = dict(type='NuScenesCameraFocusedMBTBEVFusionV2')
+    source = fusion.copy()
+    module.configure_availability(fusion, 'missing', 'zero_camera_content')
+    assert fusion == source
+    with pytest.raises(ValueError):
+        module.configure_availability(fusion, 'missing')
+    with pytest.raises(ValueError):
+        module.configure_availability(dict(type='NuScenesGatedCameraMBTBEVFusion'),
+                                      'missing', 'zero_camera_content')
+    result = dict(image_valid_mask=torch.zeros(1, 4, 1, dtype=torch.bool),
+                  aligned_image_rms=torch.tensor(0.))
+    module.check_availability('missing', (), result, 'zero_camera_content')
+    result['aligned_image_rms'] = torch.tensor(.01)
+    with pytest.raises(RuntimeError):
+        module.check_availability('missing', (), result, 'zero_camera_content')

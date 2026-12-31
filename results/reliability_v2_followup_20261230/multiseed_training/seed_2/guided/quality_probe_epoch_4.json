@@ -1,0 +1,201 @@
+{
+  "frames": 16,
+  "dataset_indices": [
+    751,
+    2132,
+    565,
+    3400,
+    1778,
+    1714,
+    50,
+    680,
+    1999,
+    2749,
+    2196,
+    1636,
+    1023,
+    723,
+    3447,
+    1954
+  ],
+  "quality_order": [
+    "camera",
+    "lidar"
+  ],
+  "cases": [
+    {
+      "condition": "clean",
+      "severity": 0.0,
+      "mean_quality": [
+        0.7673319578170776,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.10954729467630386
+    },
+    {
+      "condition": "camera_dim",
+      "severity": 0.25,
+      "mean_quality": [
+        0.7646229863166809,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.03825727850198746,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.10895440727472305
+    },
+    {
+      "condition": "camera_dim",
+      "severity": 0.5,
+      "mean_quality": [
+        0.7621582746505737,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.26215824484825134,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.1083151176571846
+    },
+    {
+      "condition": "camera_dim",
+      "severity": 0.75,
+      "mean_quality": [
+        0.7536024451255798,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.5036024451255798,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.1066429540514946
+    },
+    {
+      "condition": "camera_blur",
+      "severity": 0.25,
+      "mean_quality": [
+        0.743270754814148,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.03583839535713196,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.10360182821750641
+    },
+    {
+      "condition": "camera_blur",
+      "severity": 0.5,
+      "mean_quality": [
+        0.7189086079597473,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.21890857815742493,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.09768711030483246
+    },
+    {
+      "condition": "camera_blur",
+      "severity": 0.75,
+      "mean_quality": [
+        0.6998648047447205,
+        0.9418381452560425
+      ],
+      "quality_mae": [
+        0.44986486434936523,
+        0.058161862194538116
+      ],
+      "mean_camera_gate": 0.09410736709833145
+    },
+    {
+      "condition": "lidar_dropout",
+      "severity": 0.25,
+      "mean_quality": [
+        0.7673319578170776,
+        0.8326951861381531
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.15374891459941864
+      ],
+      "mean_camera_gate": 0.12000211328268051
+    },
+    {
+      "condition": "lidar_dropout",
+      "severity": 0.5,
+      "mean_quality": [
+        0.7673319578170776,
+        0.5171692371368408
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.11076130717992783
+      ],
+      "mean_camera_gate": 0.16052132844924927
+    },
+    {
+      "condition": "lidar_dropout",
+      "severity": 0.75,
+      "mean_quality": [
+        0.7673319578170776,
+        0.21058529615402222
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.05008693411946297
+      ],
+      "mean_camera_gate": 0.24253453314304352
+    },
+    {
+      "condition": "lidar_noise",
+      "severity": 0.25,
+      "mean_quality": [
+        0.7673319578170776,
+        0.7217628955841064
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.14801514148712158
+      ],
+      "mean_camera_gate": 0.13322238624095917
+    },
+    {
+      "condition": "lidar_noise",
+      "severity": 0.5,
+      "mean_quality": [
+        0.7673319578170776,
+        0.4271520972251892
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.11767328530550003
+      ],
+      "mean_camera_gate": 0.17865395545959473
+    },
+    {
+      "condition": "lidar_noise",
+      "severity": 0.75,
+      "mean_quality": [
+        0.7673319578170776,
+        0.26116377115249634
+      ],
+      "quality_mae": [
+        0.23266804218292236,
+        0.05806596949696541
+      ],
+      "mean_camera_gate": 0.22449801862239838
+    }
+  ],
+  "collapsed_sensors": [],
+  "normalization_buffers_unchanged": true,
+  "note": "Diagnostic subset only, no detection AP; MAE is unweighted over this severity grid.",
+  "epoch": 4,
+  "microbatch": 4952
+}

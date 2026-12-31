@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "total_cases": 6,
+  "completed_cases": 6,
+  "arm": "guided",
+  "condition": "lidar_noise",
+  "severity": 0.75,
+  "score_mode": "fixed",
+  "updated_at": "2026-12-18T00:19:29.315338+00:00",
+  "completed_at": "2026-12-18T00:21:05.351153+00:00"
+}

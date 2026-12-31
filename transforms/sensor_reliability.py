@@ -11,10 +11,31 @@ from mmdet3d.registry import TRANSFORMS
 
 
 CONDITIONS = ('clean', 'camera_dim', 'camera_blur', 'lidar_dropout', 'lidar_noise')
+RANGE_NOISE = 'lidar_correlated_range_noise'
+AZIMUTH_KNOTS = 180
+CARTESIAN_NOISE_STD_METRES = .20
+
+
+def add_correlated_range_noise(points, severity, generator):
+    """Shift points along their beams using a smooth azimuth noise field."""
+    xyz = points.tensor[:, :3].detach().cpu().numpy()
+    ranges = np.linalg.norm(xyz, axis=1)
+    phase = np.mod(np.arctan2(xyz[:, 1], xyz[:, 0]), 2 * np.pi) * (AZIMUTH_KNOTS / (2 * np.pi))
+    left = np.floor(phase).astype(np.int64)
+    fraction = phase - left
+    knots = generator.standard_normal(AZIMUTH_KNOTS)
+    field = (1 - fraction) * knots[left % AZIMUTH_KNOTS] + fraction * knots[(left + 1) % AZIMUTH_KNOTS]
+    # Normalize interpolation variance, then match the expected squared 3D
+    # displacement of the original independent Cartesian noise at this severity.
+    field /= np.hypot(1 - fraction, fraction)
+    offset = field * (np.sqrt(3) * CARTESIAN_NOISE_STD_METRES * severity)
+    new_ranges = np.maximum(ranges + offset, 0)
+    scale = np.divide(new_ranges, ranges, out=np.ones_like(new_ranges), where=ranges > 0)
+    points.tensor[:, :3] *= points.tensor.new_tensor(scale[:, None])
 
 
 def corrupt_sensor_inputs(image, points, condition, severity, generator):
-    if condition not in CONDITIONS or not 0 <= severity <= 1:
+    if condition not in (*CONDITIONS, RANGE_NOISE) or not 0 <= severity <= 1:
         raise ValueError('Unknown sensor condition or severity outside [0, 1]')
     camera_quality, lidar_quality = 1.0, 1.0
     image, points = image.copy(), points.clone()
@@ -33,8 +54,10 @@ def corrupt_sensor_inputs(image, points, condition, severity, generator):
             retained = max(1, round(len(points) * (1.0 - severity)))
             indices = generator.permutation(len(points))[:retained]
             points = points[indices]
+        elif condition == RANGE_NOISE:
+            add_correlated_range_noise(points, severity, generator)
         else:
-            noise = generator.normal(0, 0.20 * severity, (len(points), 3))
+            noise = generator.normal(0, CARTESIAN_NOISE_STD_METRES * severity, (len(points), 3))
             points.tensor[:, :3] += points.tensor.new_tensor(noise)
     return image, points, (camera_quality, lidar_quality)
 
@@ -49,7 +72,7 @@ class SensorReliabilityCorruption(BaseTransform):
     """
 
     def __init__(self, condition='random', severity=0.0, seed=0):
-        if condition not in (*CONDITIONS, 'random') or not 0 <= severity <= 1:
+        if condition not in (*CONDITIONS, RANGE_NOISE, 'random') or not 0 <= severity <= 1:
             raise ValueError('Unknown sensor condition or severity outside [0, 1]')
         self.condition, self.severity, self.seed = condition, float(severity), seed
 

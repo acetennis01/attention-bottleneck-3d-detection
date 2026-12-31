@@ -1,0 +1,121 @@
+{
+  "status": "passed",
+  "plan_sha256": "bf992f05ef4050958414313550d895f9b4151e6d23a257218b53063faa026615",
+  "paired_predictions": 24,
+  "cases": [
+    {
+      "arm": "guided",
+      "condition": "lidar_dropout",
+      "severity": 0.25,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.2645623981952667,
+          0.2354370802640915
+        ],
+        "fixed": [
+          0.2528270483016968,
+          0.20623153448104858
+        ]
+      }
+    },
+    {
+      "arm": "guided",
+      "condition": "lidar_dropout",
+      "severity": 0.5,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.29795482754707336,
+          0.2575783431529999
+        ],
+        "fixed": [
+          0.2811826467514038,
+          0.23542803525924683
+        ]
+      }
+    },
+    {
+      "arm": "guided",
+      "condition": "lidar_dropout",
+      "severity": 0.75,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.3262382447719574,
+          0.2872803211212158
+        ],
+        "fixed": [
+          0.31705349683761597,
+          0.2718643546104431
+        ]
+      }
+    },
+    {
+      "arm": "guided",
+      "condition": "lidar_noise",
+      "severity": 0.25,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.27163180708885193,
+          0.22981008887290955
+        ],
+        "fixed": [
+          0.2551281750202179,
+          0.20691773295402527
+        ]
+      }
+    },
+    {
+      "arm": "guided",
+      "condition": "lidar_noise",
+      "severity": 0.5,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.3488844037055969,
+          0.2691054940223694
+        ],
+        "fixed": [
+          0.28897640109062195,
+          0.23847025632858276
+        ]
+      }
+    },
+    {
+      "arm": "guided",
+      "condition": "lidar_noise",
+      "severity": 0.75,
+      "frames": [
+        0,
+        2132
+      ],
+      "gates": {
+        "predicted": [
+          0.4064137935638428,
+          0.30637431144714355
+        ],
+        "fixed": [
+          0.3353688716888428,
+          0.2808499038219452
+        ]
+      }
+    }
+  ]
+}

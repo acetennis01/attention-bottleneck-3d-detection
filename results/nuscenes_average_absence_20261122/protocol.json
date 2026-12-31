@@ -1,0 +1,10 @@
+{
+  "dataset": "nuScenes v1.0-trainval validation",
+  "validation_samples": 6019,
+  "checkpoint_sha256": "e87fb58195ed7ef692eb9b3f6193727a6c811de73c3125bd03c0ffe5bca8156e",
+  "config_sha256": "481151d36551249cadc862c4dd99ea9683a828f231806fc05563e2b835da8a2e",
+  "protocol": "All six camera candidates invalid; zero aligned camera content after LayerNorm; trained averaged transformer and residual unchanged; no added LiDAR bypass. Image files remain loaded.",
+  "comparison_caveat": "Compared with gated native absence handling; does not isolate bottleneck gating from dropout or bypass design.",
+  "training_authorized": false,
+  "optimizer_updates": 0
+}
